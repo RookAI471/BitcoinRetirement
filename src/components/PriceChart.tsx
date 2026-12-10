@@ -13,6 +13,16 @@ const PROJECTION_STEP_DAYS = 30;
 const GAP_BREAK_DAYS = 10;
 const DAY_MS = 86400000;
 
+/** Standard-deviation lines, top to bottom, fading with distance from the trend. */
+const SIGMA_BANDS = [
+  { key: 'plus3', sigmas: 3, name: '+3σ (8×)', color: '#ff5722', opacity: 0.7, dash: '2 5' },
+  { key: 'plus2', sigmas: 2, name: '+2σ (4×)', color: '#ff5722', opacity: 0.85, dash: '5 4' },
+  { key: 'plus1', sigmas: 1, name: '+1σ (2×)', color: '#ff5722', opacity: 1, dash: '7 3' },
+  { key: 'minus1', sigmas: -1, name: '−1σ (0.5×)', color: '#4caf50', opacity: 1, dash: '7 3' },
+  { key: 'minus2', sigmas: -2, name: '−2σ (0.25×)', color: '#4caf50', opacity: 0.85, dash: '5 4' },
+  { key: 'minus3', sigmas: -3, name: '−3σ (0.13×)', color: '#4caf50', opacity: 0.7, dash: '2 5' }
+] as const;
+
 interface PriceChartProps {
   history: BitcoinPriceData[];
   quote: BitcoinQuote;
@@ -26,9 +36,7 @@ const powerLawPoint = (date: Date, actualPrice: number | null): ChartDataPoint =
   date: date.toISOString().split('T')[0],
   actualPrice,
   powerLawPrice: BitcoinPowerLaw.calculateFairValue(date),
-  lowerBand: BitcoinPowerLaw.calculateBand(date, -1),
-  upperBand: BitcoinPowerLaw.calculateBand(date, 1),
-  breakLine: BitcoinPowerLaw.calculateBand(date, -3),
+  ...Object.fromEntries(SIGMA_BANDS.map(({ key, sigmas }) => [key, BitcoinPowerLaw.calculateBand(date, sigmas)])),
   timestamp: date.getTime()
 });
 
@@ -145,18 +153,12 @@ const PriceChart: React.FC<PriceChartProps> = ({ history, quote, historyComplete
             <span className="stat-label">Published 2026 Power Law:</span>
             <span className="stat-value">{formatPrice(fairValue)}</span>
           </div>
-          <div className="stat">
-            <span className="stat-label">Upper Band, +1σ (2×):</span>
-            <span className="stat-value">{formatPrice(BitcoinPowerLaw.calculateBand(now, 1))}</span>
-          </div>
-          <div className="stat">
-            <span className="stat-label">Lower Band, −1σ (0.5×):</span>
-            <span className="stat-value">{formatPrice(BitcoinPowerLaw.calculateBand(now, -1))}</span>
-          </div>
-          <div className="stat">
-            <span className="stat-label">Break Line, −3σ (0.13×):</span>
-            <span className="stat-value">{formatPrice(BitcoinPowerLaw.calculateBand(now, -3))}</span>
-          </div>
+          {SIGMA_BANDS.map(({ key, sigmas: band, name }) => (
+            <div className="stat" key={key}>
+              <span className="stat-label">{name}:</span>
+              <span className="stat-value">{formatPrice(BitcoinPowerLaw.calculateBand(now, band))}</span>
+            </div>
+          ))}
           <div className="stat">
             <span className="stat-label">Fair Value Ratio:</span>
             <span className={`stat-value ${priceRatio > 1 ? 'above-fair' : 'below-fair'}`}>
@@ -165,15 +167,9 @@ const PriceChart: React.FC<PriceChartProps> = ({ history, quote, historyComplete
           </div>
           <div className="stat">
             <span className="stat-label">Distance from Fair Value:</span>
-            <span className={`stat-value ${sigmas > 0 ? 'above-fair' : 'below-fair'}`}>
-              {formatSigmas(sigmas)} {Math.abs(sigmas) <= 1 ? '(Usual range)' : sigmas > 0 ? '(Above usual range)' : '(Below usual range)'}
-            </span>
+            <span className={`stat-value ${sigmas > 0 ? 'above-fair' : 'below-fair'}`}>{formatSigmas(sigmas)}</span>
           </div>
         </div>
-        <p className="band-note">
-          σ is Bitcoin's typical distance from fair value, about a factor of two. The −1σ line is an area of interest, not a hard
-          floor. The Power Law would fail if Bitcoin spent a full year below −3σ.
-        </p>
       </div>
 
       {plan && planExtendsBeyondDefault && (
@@ -203,9 +199,9 @@ const PriceChart: React.FC<PriceChartProps> = ({ history, quote, historyComplete
             <Legend />
             <Line type="monotone" dataKey="actualPrice" stroke="#f7931a" strokeWidth={2} dot={false} connectNulls={false} name="Actual Bitcoin Price" />
             <Line type="monotone" dataKey="powerLawPrice" stroke="#2196f3" strokeWidth={2} dot={false} strokeDasharray="5 5" name="Published Santostasi/Perrenod 2026" />
-            <Line type="monotone" dataKey="upperBand" stroke="#ff5722" strokeWidth={2} dot={false} strokeDasharray="7 3" name="Upper band, +1σ (2×)" />
-            <Line type="monotone" dataKey="lowerBand" stroke="#4caf50" strokeWidth={2} dot={false} strokeDasharray="3 3" name="Lower band, −1σ (0.5×)" />
-            <Line type="monotone" dataKey="breakLine" stroke="#ff4757" strokeWidth={1.5} dot={false} strokeDasharray="2 5" name="Break line, −3σ (0.13×)" />
+            {SIGMA_BANDS.map(({ key, name, color, opacity, dash }) => (
+              <Line key={key} type="monotone" dataKey={key} stroke={color} strokeOpacity={opacity} strokeWidth={1.5} dot={false} strokeDasharray={dash} name={name} />
+            ))}
             {plan && (
               <Line type="monotone" dataKey="withdrawalPlanPrice" stroke="#9c27b0" strokeWidth={2} dot={false} connectNulls={false} name="Selected stress test" />
             )}

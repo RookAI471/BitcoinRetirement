@@ -25,7 +25,7 @@ export class BitcoinPowerLaw {
   }
 
   /**
-   * Price `sigmas` standard deviations from fair value, e.g. -1 for the lower edge of the usual range.
+   * Price `sigmas` standard deviations from fair value, e.g. -1 for about half of it.
    * Santostasi uses -1 sigma as an area of interest (not a hard floor) and a full year below -3 sigma as a failure of the law.
    */
   static calculateBand(date: Date, sigmas: number): number {

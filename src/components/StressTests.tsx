@@ -108,7 +108,7 @@ const StressTests: React.FC<StressTestsProps> = ({ plan, onSelect, odds, onOddsC
         <span className="stress-test-text">
           <strong>Bitcoin breaks</strong>
           <span>
-            The Power Law fails. One sign would be Bitcoin spending a full year more than 3σ below fair value (under about one-eighth of it).
+            The Power Law fails. One sign would be Bitcoin spending a full year below the −3σ line (about one-eighth of fair value).
           </span>
           <span className="stress-test-figures">Not tested: no amount of Bitcoin covers this for certain.</span>
         </span>

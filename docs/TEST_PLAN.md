@@ -4,7 +4,7 @@ Everything runs locally with `./VERIFY.sh` (type check, unit tests, build, Playw
 
 ## 1. Power Law — `src/models/PowerLaw.test.ts`
 - Fair value = 10 ** (-16.509 + 5.690 × log10(days since genesis)); regression values across history and the retirement horizon
-- Bands at −3σ, −1σ and +1σ (σ = 0.30 in log10): 0.126×, 0.501× and 1.995× fair value
+- Lines at ±1σ, ±2σ and ±3σ (σ = 0.30 in log10): 0.126×, 0.251×, 0.501×, 1.995×, 3.981× and 7.943× fair value
 
 ## 2. Stress tests and simulation — `src/simulation/retirementPlan.test.ts`
 | Check | Expectation |

@@ -79,11 +79,14 @@ test.describe('retirement plan (stress tests)', () => {
     }
   });
 
-  test('header shows the σ bands, with no fixed 0.42 floor', async ({ page }) => {
+  test('header shows all six σ lines, with no fixed 0.42 floor', async ({ page }) => {
     const header = page.locator('.chart-header');
     const distance = Math.log10(LIVE_PRICE / fairValue(new Date('2026-10-24T12:00:00Z'))) / 0.3;
     await expect(header).toContainText(`−${Math.abs(distance).toFixed(1)}σ`);
-    await expect(header).toContainText('Lower Band, −1σ (0.5×)');
+    for (const line of ['+3σ (8×)', '+2σ (4×)', '+1σ (2×)', '−1σ (0.5×)', '−2σ (0.25×)', '−3σ (0.13×)']) {
+      await expect(header).toContainText(line);
+      await expect(page.locator('.recharts-legend-wrapper')).toContainText(line);
+    }
     await expect(page.locator('.chart-container')).not.toContainText(/0\.42/);
   });
 

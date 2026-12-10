@@ -59,7 +59,7 @@ describe('BitcoinPowerLaw', () => {
     const date = new Date('2026-12-10');
     const fair = BitcoinPowerLaw.calculateFairValue(date);
 
-    it.each([[-3, 0.126], [-1, 0.501], [0, 1], [1, 1.995]])('%i sigma is %f x fair value', (sigmas, ratio) => {
+    it.each([[-3, 0.126], [-2, 0.251], [-1, 0.501], [0, 1], [1, 1.995], [2, 3.981], [3, 7.943]])('%i sigma is %f x fair value', (sigmas, ratio) => {
       expect(BitcoinPowerLaw.calculateBand(date, sigmas) / fair).toBeCloseTo(ratio, 3);
       expect(BitcoinPowerLaw.sigmasFromFairValue(BitcoinPowerLaw.calculateBand(date, sigmas), date)).toBeCloseTo(sigmas, 10);
     });
