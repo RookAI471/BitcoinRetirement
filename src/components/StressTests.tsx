@@ -6,27 +6,27 @@ import { oddsOfLasting, RETIREMENT_YEARS, RetirementPlan } from '../simulation/r
 export const STRESS_TESTS: Record<PricePathId, { name: string; detail: string }> = {
   fasterGrowth: {
     name: 'Faster growth',
-    detail: 'Bitcoin recovers at the fast end of its historical speed, all the way to fair value. A cautious stand-in: real upside could be larger.'
+    detail: 'Bitcoin recovers at the fast end of its historical speed, then grows faster than the Power Law and pulls above it (an exponent of 6.2 instead of 5.69).'
   },
   normalRecovery: {
     name: 'Normal recovery',
-    detail: 'Bitcoin recovers at the slow end of its historical speed, then stays at 0.76× fair value.'
+    detail: 'Bitcoin recovers all the way to fair value, at the slow end of its historical speed, and stays there.'
   },
   slowRecovery: {
     name: 'Half-speed recovery',
-    detail: 'The same recovery, but it takes twice as long.'
+    detail: 'The recovery takes twice as long and settles at 0.84× fair value, the historical median.'
   },
   repeatCrash: {
     name: 'A record crash every four years',
-    detail: 'Bitcoin recovers, then falls back to the record low every fourth year.'
+    detail: 'Bitcoin recovers to fair value, then falls back to the record low every fourth year.'
+  },
+  slowerGrowth: {
+    name: 'Slower growth',
+    detail: 'The same half-speed recovery, but Bitcoin grows more slowly than the Power Law from here on (an exponent of 4.65 instead of 5.69).'
   },
   neverRecovers: {
     name: 'No recovery',
     detail: 'Bitcoin keeps growing with the Power Law but stays at the record low (0.27× fair value) for good.'
-  },
-  slowerGrowth: {
-    name: 'Slower growth',
-    detail: 'Bitcoin never catches up, and falls further behind the trend each year (an exponent of 4.4 instead of 5.69).'
   }
 };
 

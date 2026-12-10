@@ -9,7 +9,7 @@ Everything runs locally with `./VERIFY.sh` (type check, unit tests, build, Playw
 ## 2. Stress tests and simulation — `src/simulation/retirementPlan.test.ts`
 | Check | Expectation |
 |---|---|
-| Price paths | Six tests, all opening at 0.27× fair value; never above fair value; half-speed recovery is the default |
+| Price paths | Six tests, all opening at 0.27× fair value; only faster growth goes above fair value; half-speed recovery is the default |
 | Odds | Start at 100%; combined figure = odds of the passing tests; blank, negative or non-100% totals are refused |
 | Reference fixtures | $100k/yr, BTC only, from 1 Jan 2027: BTC needed for each test matches the closed-form sum |
 | Start date | Retirement starts on the first of next month + N years (December rolls into January); retirement year k starts on the same day k years later |

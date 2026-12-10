@@ -1,11 +1,10 @@
 import { BitcoinPowerLaw } from './PowerLaw';
 
 /**
- * Where recoveries settle: 0.76x fair value, a conservative choice about 10% below the historical median
- * price / fair value ratio (0.84, 2012 through September 2026; owner decision 2026-10-25). Deliberately a fixed constant: refreshing the price history
- * must not silently change the model.
+ * Where the half-speed and slower-growth tests settle: the median price / fair value ratio since 2012 (0.84 through
+ * September 2026). Fixed: refreshing the price history must not silently change the model. Normal recovery settles at 1.
  */
-export const LONG_RUN_RATIO = 0.76;
+export const MEDIAN_RATIO = 0.84;
 
 /**
  * Every test opens at the record low relative to fair value since 2012: 5 December 2026 (~$43k against ~$160k).
@@ -18,13 +17,14 @@ export const RECORD_LOW_DATE = new Date('2026-12-05T00:00:00Z');
 export const FAST_HALF_LIFE_MONTHS = 8;
 export const NORMAL_HALF_LIFE_MONTHS = 13;
 export const SLOW_HALF_LIFE_MONTHS = 26;
-/** Repeat-crash test: the record low every fourth year, then a climb back to the long-run ratio. */
-export const REPEAT_CRASH_RATIOS = [RECORD_LOW_RATIO, 0.45, 0.6, LONG_RUN_RATIO];
-/** Slower-growth test: the price grows from the record low with this exponent instead of the published 5.69, and never catches up. */
-export const SLOWER_EXPONENT = 4.4;
+/** Repeat-crash test: the record low every fourth year, climbing back to fair value in between. */
+export const REPEAT_CRASH_RATIOS = [RECORD_LOW_RATIO, 0.5, 0.75, 1];
+/** Growth exponents for the slower and faster tests, from the record low date onward, against the published 5.69. */
+export const SLOWER_EXPONENT = 4.65;
+export const FASTER_EXPONENT = 6.2;
 
 /** The selectable tests, mildest first. */
-export const PRICE_PATHS = ['fasterGrowth', 'normalRecovery', 'slowRecovery', 'repeatCrash', 'neverRecovers', 'slowerGrowth'] as const;
+export const PRICE_PATHS = ['fasterGrowth', 'normalRecovery', 'slowRecovery', 'repeatCrash', 'slowerGrowth', 'neverRecovers'] as const;
 export type PricePathId = typeof PRICE_PATHS[number];
 export const DEFAULT_PATH: PricePathId = 'slowRecovery';
 
@@ -32,19 +32,21 @@ export const DEFAULT_PATH: PricePathId = 'slowRecovery';
 const recovery = (offset: number, halfLifeMonths: number, target: number): number =>
   target * Math.pow(RECORD_LOW_RATIO / target, Math.pow(0.5, (offset * 12) / halfLifeMonths));
 
+/** How far a trend with `exponent` has moved from the published one since the record low. 1 before that date. */
+const trendDrift = (date: Date, exponent: number): number => {
+  const days = BitcoinPowerLaw.getDaysSinceGenesis(date) / BitcoinPowerLaw.getDaysSinceGenesis(RECORD_LOW_DATE);
+  return Math.pow(Math.max(1, days), exponent - BitcoinPowerLaw.EXPONENT);
+};
+
 /** Price / fair value ratio on `date`, the start of retirement year `offset` (0 = first year of retirement). */
 export const withdrawalRatio = (date: Date, offset: number, path: PricePathId): number => {
   switch (path) {
-    case 'fasterGrowth': return recovery(offset, FAST_HALF_LIFE_MONTHS, 1);
-    case 'normalRecovery': return recovery(offset, NORMAL_HALF_LIFE_MONTHS, LONG_RUN_RATIO);
-    case 'slowRecovery': return recovery(offset, SLOW_HALF_LIFE_MONTHS, LONG_RUN_RATIO);
+    case 'fasterGrowth': return recovery(offset, FAST_HALF_LIFE_MONTHS, 1) * trendDrift(date, FASTER_EXPONENT);
+    case 'normalRecovery': return recovery(offset, NORMAL_HALF_LIFE_MONTHS, 1);
+    case 'slowRecovery': return recovery(offset, SLOW_HALF_LIFE_MONTHS, MEDIAN_RATIO);
     case 'repeatCrash': return REPEAT_CRASH_RATIOS[offset % REPEAT_CRASH_RATIOS.length];
+    case 'slowerGrowth': return recovery(offset, SLOW_HALF_LIFE_MONTHS, MEDIAN_RATIO) * trendDrift(date, SLOWER_EXPONENT);
     case 'neverRecovers': return RECORD_LOW_RATIO;
-    case 'slowerGrowth': {
-      // Falls further behind the trend from the record low onward; earlier dates use the record low itself.
-      const daysRatio = BitcoinPowerLaw.getDaysSinceGenesis(date) / BitcoinPowerLaw.getDaysSinceGenesis(RECORD_LOW_DATE);
-      return RECORD_LOW_RATIO * Math.min(1, Math.pow(daysRatio, SLOWER_EXPONENT - BitcoinPowerLaw.EXPONENT));
-    }
   }
 };
 

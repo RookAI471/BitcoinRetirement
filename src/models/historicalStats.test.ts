@@ -3,7 +3,7 @@ import crypto from 'crypto';
 import fs from 'fs';
 import path from 'path';
 import { BitcoinPowerLaw } from './PowerLaw';
-import { LONG_RUN_RATIO } from './PricePath';
+import { MEDIAN_RATIO } from './PricePath';
 import historicalStats from './historicalStats.json';
 
 // Recomputes src/models/historicalStats.json from the bundled CSV so displayed figures cannot go stale.
@@ -27,8 +27,8 @@ describe('historicalStats.json matches the bundled price history', () => {
     expect(rows.every(r => /^\d{4}-\d{2}-\d{2}$/.test(r.date) && Number.isFinite(r.ratio) && r.ratio > 0)).toBe(true);
   });
 
-  it('the long-run withdrawal ratio stays below the historical median (conservative)', () => {
-    expect(LONG_RUN_RATIO).toBeLessThan(historicalStats.medianRatio);
+  it('the settled withdrawal ratio is no higher than the historical median', () => {
+    expect(MEDIAN_RATIO).toBeLessThanOrEqual(historicalStats.medianRatio);
   });
 
   it('covers every row through the last CSV date', () => {

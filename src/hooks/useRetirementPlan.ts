@@ -20,11 +20,11 @@ export interface RetirementPlanState {
 /** The app author's judgment, not a calculation. Must add up to 100. */
 export const DEFAULT_ODDS: Record<PricePathId, string> = {
   fasterGrowth: '8',
-  normalRecovery: '40',
+  normalRecovery: '42',
   slowRecovery: '27',
-  repeatCrash: '5',
-  neverRecovers: '8',
-  slowerGrowth: '12'
+  repeatCrash: '6',
+  slowerGrowth: '12',
+  neverRecovers: '5'
 };
 
 const DEFAULT_INPUTS: RawPlanInputs = {

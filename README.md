@@ -40,21 +40,21 @@ Each test sets the price of every withdrawal as a fraction of fair value. All of
 
 | Test | Price path | Starting odds | BTC needed* |
 |---|---|---|---|
-| Faster growth | Half the (log) gap to fair value closes every 8 months. A cautious stand-in for upside | 8% | 4.66 |
-| Normal recovery | Half the (log) gap to 0.76 closes every 13 months | 40% | 5.63 |
-| **Half-speed recovery** (default) | Half the (log) gap to 0.76 closes every 26 months | 27% | 6.30 |
-| A record crash every four years | 0.27, 0.45, 0.60, 0.76, repeating | 5% | 6.63 |
-| No recovery | 0.27 every year | 8% | 9.86 |
-| Slower growth | Price grows from the record low with an exponent of 4.4 instead of 5.69, and never catches up | 12% | 13.10 |
+| Faster growth | Half the (log) gap to fair value closes every 8 months, with an exponent of 6.2 instead of 5.69 from December 2026 on; ends up above fair value | 8% | 4.41 |
+| Normal recovery | Half the (log) gap to fair value closes every 13 months | 42% | 5.00 |
+| **Half-speed recovery** (default) | Half the (log) gap to 0.84 closes every 26 months | 27% | 6.08 |
+| A record crash every four years | 0.27, 0.50, 0.75, 1.00, repeating | 6% | 6.15 |
+| Slower growth | Half-speed recovery, with an exponent of 4.65 instead of 5.69 from December 2026 on | 12% | 7.04 |
+| No recovery | 0.27 every year | 5% | 9.86 |
 
 \* $100,000 a year for 50 years from January 2027, no cash.
 
-- **0.76** is about 10% below the historical median price-to-fair-value ratio (0.84, 2012 through September 2026).
+- **0.84** is the historical median price-to-fair-value ratio (2012 through September 2026).
 - **8 and 13 months** are the fast and slow ends of the recovery speed measured on 2010–2026 history.
 - **The odds are a judgment, not a calculation,** and you can change them. The combined figure adds up the odds of the tests your plan passes.
 - **Slower growth** is measured from December 2026, so later retirements start further below the trend. Savings are still bought at fair value.
 
-No retirement year is priced above fair value. Retirement starts on the first of next month, plus the years until retirement (set 0 years on 24 October and retirement starts 1 November). Each retirement year has one withdrawal, taken on its first day to cover the next 12 months.
+Retirement starts on the first of next month, plus the years until retirement (set 0 years on 24 October and retirement starts 1 November). Each retirement year has one withdrawal, taken on its first day to cover the next 12 months.
 
 ### Savings
 Monthly savings buy Bitcoin at that month's fair value, on the first of each month from next month until retirement starts: 12 purchases per year of saving.

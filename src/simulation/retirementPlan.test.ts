@@ -1,7 +1,7 @@
 import { BitcoinPowerLaw } from '../models/PowerLaw';
 import {
   DEFAULT_PATH,
-  LONG_RUN_RATIO,
+  MEDIAN_RATIO,
   PRICE_PATHS,
   PricePathId,
   RECORD_LOW_RATIO,
@@ -25,30 +25,32 @@ describe('stress test price paths', () => {
     expect(DEFAULT_PATH).toBe('slowRecovery');
   });
 
-  it.each(PRICE_PATHS)('%s opens at the record low and never prices a year above fair value', path => {
+  it.each(PRICE_PATHS)('%s opens at the record low', path => {
     expect(withdrawalRatio(jan(2026), 0, path)).toBeCloseTo(RECORD_LOW_RATIO, 10);
-    ratios(path).forEach(ratio => expect(ratio).toBeLessThanOrEqual(1));
   });
 
   it('recoveries close half the log gap per half-life, up to their target', () => {
-    const half = Math.sqrt(RECORD_LOW_RATIO * LONG_RUN_RATIO);
-    expect(withdrawalRatio(jan(2027), 13 / 12, 'normalRecovery')).toBeCloseTo(half, 10);
-    expect(withdrawalRatio(jan(2027), 26 / 12, 'slowRecovery')).toBeCloseTo(half, 10);
-    expect(withdrawalRatio(jan(2027), 8 / 12, 'fasterGrowth')).toBeCloseTo(Math.sqrt(RECORD_LOW_RATIO), 10);
-    expect(ratios('slowRecovery')[49]).toBeCloseTo(0.76, 4);
+    expect(withdrawalRatio(jan(2027), 13 / 12, 'normalRecovery')).toBeCloseTo(Math.sqrt(RECORD_LOW_RATIO), 10);
+    expect(withdrawalRatio(jan(2027), 26 / 12, 'slowRecovery')).toBeCloseTo(Math.sqrt(RECORD_LOW_RATIO * MEDIAN_RATIO), 10);
+    expect(ratios('normalRecovery')[49]).toBeCloseTo(1, 4);
+    expect(ratios('slowRecovery')[49]).toBeCloseTo(0.84, 4);
+  });
+
+  it('only faster growth goes above fair value, and it does within four years', () => {
+    expect(Math.max(...ratios('fasterGrowth', 5))).toBeGreaterThan(1);
+    PRICE_PATHS.filter(path => path !== 'fasterGrowth').forEach(path =>
+      ratios(path).forEach(ratio => expect(ratio).toBeLessThanOrEqual(1)));
   });
 
   it('repeat crash cycles every fourth year; no recovery never moves', () => {
-    expect(ratios('repeatCrash', 9)).toEqual([0.27, 0.45, 0.6, 0.76, 0.27, 0.45, 0.6, 0.76, 0.27]);
+    expect(ratios('repeatCrash', 9)).toEqual([0.27, 0.5, 0.75, 1, 0.27, 0.5, 0.75, 1, 0.27]);
     expect(new Set(ratios('neverRecovers'))).toEqual(new Set([0.27]));
   });
 
-  it('slower growth: price follows a 4.4 exponent from the record low, whenever retirement starts', () => {
-    const price = (year: number, startYear: number) =>
-      fv(jan(year)) * withdrawalRatio(jan(year), year - startYear, 'slowerGrowth');
+  it.each([['slowerGrowth', 4.65], ['fasterGrowth', 6.2]] as [PricePathId, number][])('%s: once recovered, price follows its own exponent', (path, exponent) => {
+    const price = (year: number) => fv(jan(year)) * withdrawalRatio(jan(year), year - 2027, path);
     const days = (year: number) => BitcoinPowerLaw.getDaysSinceGenesis(jan(year));
-    expect(price(2060, 2027) / price(2030, 2027)).toBeCloseTo(Math.pow(days(2060) / days(2030), 4.4), 8);
-    expect(price(2040, 2027)).toBeCloseTo(price(2040, 2035), 6);
+    expect(price(2075) / price(2060) / Math.pow(days(2075) / days(2060), exponent)).toBeCloseTo(1, 3);
   });
 
   it('labels a year by its ratio', () => {
@@ -58,7 +60,7 @@ describe('stress test price paths', () => {
 
 describe('reference fixtures ($100k/yr for 50 years from 1 Jan 2027, BTC only)', () => {
   it.each([
-    ['fasterGrowth', 4.66], ['normalRecovery', 5.63], ['slowRecovery', 6.30], ['repeatCrash', 6.63], ['neverRecovers', 9.86], ['slowerGrowth', 13.10]
+    ['fasterGrowth', 4.41], ['normalRecovery', 5.00], ['slowRecovery', 6.08], ['repeatCrash', 6.15], ['slowerGrowth', 7.04], ['neverRecovers', 9.86]
   ] as [PricePathId, number][])('%s', (path, expected) => {
     const needed = bitcoinNeededToPass({ cash: 0, annualWithdrawal: 100000, startDate: jan(2027), path }) as number;
     expect(Math.abs(needed - expected)).toBeLessThan(0.02);
@@ -261,7 +263,7 @@ describe('choosing a test', () => {
 
   it('the historical what-if uses the chosen test', () => {
     const mild = firstPassingYear(1, 0, 60000, 2012, 2070, 'fasterGrowth') as number;
-    expect(firstPassingYear(1, 0, 60000, 2012, 2070, 'slowerGrowth')).toBeGreaterThan(mild);
+    expect(firstPassingYear(1, 0, 60000, 2012, 2070, 'neverRecovers')).toBeGreaterThan(mild);
   });
 });
 
@@ -276,12 +278,12 @@ describe('odds', () => {
   });
 
   it('adds the odds of the tests that pass', () => {
-    expect(oddsOfLasting(results(['fasterGrowth', 'normalRecovery', 'slowRecovery']), numbers)).toBe(75);
+    expect(oddsOfLasting(results(['fasterGrowth', 'normalRecovery', 'slowRecovery']), numbers)).toBe(77);
   });
 
   it('refuses odds that are blank, negative or do not total 100', () => {
     expect(oddsOfLasting(results([]), { ...numbers, slowRecovery: NaN })).toBeNull();
     expect(oddsOfLasting(results([]), { ...numbers, slowRecovery: 28 })).toBeNull();
-    expect(oddsOfLasting(results([]), { ...numbers, slowRecovery: -27, normalRecovery: 94 })).toBeNull();
+    expect(oddsOfLasting(results([]), { ...numbers, slowRecovery: -27, normalRecovery: 96 })).toBeNull();
   });
 });
