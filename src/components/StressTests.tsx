@@ -72,7 +72,8 @@ const StressTests: React.FC<StressTestsProps> = ({ plan, onSelect, odds, onOddsC
       <h3>Stress Tests</h3>
       <p>
         Pick a test to use for the verdict, chart and table. Whatever Bitcoin's price is today, each one starts your retirement
-        at its lowest point against the Power Law since 2012 (0.27× fair value, December 2026). If you retire later, faster growth starts higher and slower growth starts lower.
+        at its lowest point against the Power Law since 2012 (0.27× fair value, December 2026). If you retire later, faster growth starts higher and slower growth starts lower.{' '}
+        <a href="/stress-tests.html">Why these tests and odds?</a>
       </p>
       <fieldset>
         <legend>Stress test</legend>
