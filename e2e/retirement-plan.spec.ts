@@ -44,23 +44,25 @@ test.describe('retirement plan (stress tests)', () => {
     await setInputs(page, { bitcoin: '3.2', cash: '0', withdrawal: '60000', years: '0' });
     await page.getByRole('radio', { name: /Faster growth/ }).check();
     await expect(page.getByText('✅ Passes the Faster growth test').first()).toBeVisible();
-    await expect(page.getByTestId('odds-summary')).toContainText('8% of your odds');
+    await expect(page.getByTestId('odds-summary')).toContainText('lasts 30 years: 8%');
     await expect(page.locator('.chart-container')).not.toContainText(/can retire|Ready to Retire|Congratulations/i);
   });
 
   test('odds: start at 100%, add up the passing tests, and reject a bad total', async ({ page }) => {
     const summary = page.getByTestId('odds-summary');
     await setInputs(page, { bitcoin: '4.2', cash: '0', withdrawal: '60000', years: '0' });
-    await expect(summary).toContainText('77% of your odds'); // faster 8 + normal 42 + half-speed 27
+    await expect(summary).toContainText('lasts 30 years: 73%'); // faster 8 + normal 40 + half-speed 25
     await setInputs(page, { bitcoin: '20', cash: '0', withdrawal: '60000', years: '0' });
-    await expect(summary).toContainText('100% of your odds');
+    await expect(summary).toContainText('lasts 30 years: 95%');
+    await expect(page.getByTestId('test-slowerGrowth')).toContainText('90% confidence');
+    await expect(page.getByTestId('test-broken')).toContainText('Not tested');
     const odds = page.getByLabel('Odds of No recovery, percent');
     await odds.fill('20');
     await expect(summary).toContainText('They now add up to 115%');
     await expect(page.getByRole('radio', { name: /Half-speed recovery/ })).toBeChecked();
     await page.getByRole('button', { name: 'Reset odds' }).click();
     await expect(odds).toHaveValue('5');
-    await expect(summary).toContainText('100% of your odds');
+    await expect(summary).toContainText('lasts 30 years: 95%');
   });
 
   test('stress tests fit a phone screen', async ({ page }) => {

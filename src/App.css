@@ -901,7 +901,11 @@ main {
 .stress-test-figures { color: #c4c4c4; font-size: 0.9em; }
 .scenario-result--pass { color: #2ed573; }
 .scenario-result--fail { color: #ff8791; }
-.stress-test-odds { flex: none; display: flex; align-items: center; gap: 4px; }
+.stress-test-side { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+.stress-test-confidence strong { color: #f7931a; font-size: 1.3em; }
+.stress-test--broken { padding-left: 38px; }
+.stress-test--broken .stress-test-text { flex: 1; min-width: 0; }
+.stress-test-odds { font-size: 0.9em; flex: none; display: flex; align-items: center; gap: 4px; }
 .stress-test-odds input {
   width: 58px;
   padding: 6px;
@@ -917,8 +921,8 @@ main {
 .stress-test-reset { background: none; border: 0; padding: 4px 0; color: #f7931a; text-decoration: underline; cursor: pointer; font: inherit; }
 @media (max-width: 600px) {
   .stress-test { flex-direction: column; gap: 8px; }
-  .stress-test-odds { margin-left: 28px; }
-  .stress-test-odds::before { content: 'Odds'; margin-right: 4px; }
+  .stress-test-side { margin-left: 28px; flex-direction: row; align-items: center; gap: 16px; }
+  .stress-test--broken .stress-test-side { margin-left: 0; }
 }
 
 /* 50-year verdict box */

@@ -1,7 +1,7 @@
 import React from 'react';
-import { PRICE_PATHS, PricePathId } from '../models/PricePath';
+import { PricePathId } from '../models/PricePath';
 import { DEFAULT_ODDS } from '../hooks/useRetirementPlan';
-import { oddsOfLasting, RETIREMENT_YEARS, RetirementPlan } from '../simulation/retirementPlan';
+import { oddsAreValid, OutcomeId, OUTCOMES, planConfidence, RETIREMENT_YEARS, RetirementPlan, testConfidence } from '../simulation/retirementPlan';
 
 export const STRESS_TESTS: Record<PricePathId, { name: string; detail: string }> = {
   fasterGrowth: {
@@ -33,15 +33,32 @@ export const STRESS_TESTS: Record<PricePathId, { name: string; detail: string }>
 interface StressTestsProps {
   plan: RetirementPlan;
   onSelect: (path: PricePathId) => void;
-  odds: Record<PricePathId, string>;
-  onOddsChange: (odds: Record<PricePathId, string>) => void;
+  odds: Record<OutcomeId, string>;
+  onOddsChange: (odds: Record<OutcomeId, string>) => void;
 }
 
 const StressTests: React.FC<StressTestsProps> = ({ plan, onSelect, odds, onOddsChange }) => {
-  const numericOdds = {} as Record<PricePathId, number>;
-  PRICE_PATHS.forEach(path => { numericOdds[path] = odds[path].trim() === '' ? NaN : Number(odds[path]); });
-  const lasting = oddsOfLasting(plan.scenarios, numericOdds);
-  const total = PRICE_PATHS.reduce((sum, path) => sum + (Number.isFinite(numericOdds[path]) ? numericOdds[path] : 0), 0);
+  const numericOdds = {} as Record<OutcomeId, number>;
+  OUTCOMES.forEach(id => { numericOdds[id] = odds[id].trim() === '' ? NaN : Number(odds[id]); });
+  const valid = oddsAreValid(numericOdds);
+  const total = OUTCOMES.reduce((sum, id) => sum + (Number.isFinite(numericOdds[id]) ? numericOdds[id] : 0), 0);
+
+  const oddsInput = (id: OutcomeId, name: string) => (
+    <label className="stress-test-odds">
+      Odds
+      <input
+        type="number"
+        inputMode="decimal"
+        min="0"
+        max="100"
+        step="1"
+        aria-label={`Odds of ${name}, percent`}
+        value={odds[id]}
+        onChange={e => onOddsChange({ ...odds, [id]: e.target.value })}
+      />
+      %
+    </label>
+  );
 
   return (
     <section className="stress-tests" data-testid="stress-tests">
@@ -52,7 +69,8 @@ const StressTests: React.FC<StressTestsProps> = ({ plan, onSelect, odds, onOddsC
       </p>
       <fieldset>
         <legend>Stress test</legend>
-        {plan.scenarios.map(({ path, result, bitcoinNeeded }) => {
+        {plan.scenarios.map(scenario => {
+          const { path, result, bitcoinNeeded } = scenario;
           const selected = path === plan.path;
           return (
             <div key={path} className={`stress-test${selected ? ' stress-test--selected' : ''}`} data-testid={`test-${path}`}>
@@ -71,32 +89,37 @@ const StressTests: React.FC<StressTestsProps> = ({ plan, onSelect, odds, onOddsC
                   </span>
                 </span>
               </label>
-              <label className="stress-test-odds">
-                <input
-                  type="number"
-                  inputMode="decimal"
-                  min="0"
-                  max="100"
-                  step="1"
-                  aria-label={`Odds of ${STRESS_TESTS[path].name}, percent`}
-                  value={odds[path]}
-                  onChange={e => onOddsChange({ ...odds, [path]: e.target.value })}
-                />
-                %
-              </label>
+              <div className="stress-test-side">
+                {valid && (
+                  <span className="stress-test-confidence">
+                    <strong>{Math.round(testConfidence(scenario, plan.scenarios, numericOdds))}%</strong> confidence
+                  </span>
+                )}
+                {oddsInput(path, STRESS_TESTS[path].name)}
+              </div>
             </div>
           );
         })}
       </fieldset>
+      <div className="stress-test stress-test--broken" data-testid="test-broken">
+        <span className="stress-test-text">
+          <strong>Bitcoin breaks</strong>
+          <span>
+            The Power Law fails. One sign would be Bitcoin spending a full year below about one-eighth of fair value.
+          </span>
+          <span className="stress-test-figures">Not tested: no amount of Bitcoin covers this for certain.</span>
+        </span>
+        <div className="stress-test-side">{oddsInput('broken', 'Bitcoin breaks')}</div>
+      </div>
       <div className="stress-test-summary" aria-live="polite" data-testid="odds-summary">
-        {lasting !== null ? (
-          <p>Your plan passes tests carrying <strong>{Math.round(lasting)}%</strong> of your odds.</p>
+        {valid ? (
+          <p>Confidence your plan lasts {RETIREMENT_YEARS} years: <strong>{Math.round(planConfidence(plan.scenarios, numericOdds))}%</strong></p>
         ) : (
           <p className="scenario-result--fail">
             Odds must be zero or more and add up to 100%. They now add up to {Math.round(total * 100) / 100}%.
           </p>
         )}
-        <p className="stress-test-note">The recovery speeds and starting odds are assumptions, not calculations, and these six tests don't cover everything that could happen. Change the odds to your own.</p>
+        <p className="stress-test-note">A test's confidence is the combined odds of it and every easier test. The odds and recovery speeds are judgments, not calculations, so change the odds to your own.</p>
         <button type="button" className="stress-test-reset" onClick={() => onOddsChange(DEFAULT_ODDS)}>Reset odds</button>
       </div>
     </section>

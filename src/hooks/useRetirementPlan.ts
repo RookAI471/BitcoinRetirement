@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { DEFAULT_PATH, PricePathId } from '../models/PricePath';
-import { buildRetirementPlan, firstPassingYear, RetirementPlan } from '../simulation/retirementPlan';
+import { buildRetirementPlan, firstPassingYear, OutcomeId, RetirementPlan } from '../simulation/retirementPlan';
 import { RawPlanInputs, validatePlanInputs, ValidationResult } from '../simulation/validation';
 
 export interface RetirementPlanState {
@@ -12,19 +12,20 @@ export interface RetirementPlanState {
   historicalYear: number | null;
   path: PricePathId;
   setPath: (path: PricePathId) => void;
-  /** Percent odds as typed, keyed by test. */
-  odds: Record<PricePathId, string>;
-  setOdds: (odds: Record<PricePathId, string>) => void;
+  /** Percent odds as typed, keyed by outcome. */
+  odds: Record<OutcomeId, string>;
+  setOdds: (odds: Record<OutcomeId, string>) => void;
 }
 
 /** The app author's judgment, not a calculation. Must add up to 100. */
-export const DEFAULT_ODDS: Record<PricePathId, string> = {
+export const DEFAULT_ODDS: Record<OutcomeId, string> = {
   fasterGrowth: '8',
-  normalRecovery: '42',
-  slowRecovery: '27',
-  repeatCrash: '6',
+  normalRecovery: '40',
+  slowRecovery: '25',
+  repeatCrash: '5',
   slowerGrowth: '12',
-  neverRecovers: '5'
+  neverRecovers: '5',
+  broken: '5'
 };
 
 const DEFAULT_INPUTS: RawPlanInputs = {
@@ -39,7 +40,7 @@ const DEFAULT_INPUTS: RawPlanInputs = {
 export const useRetirementPlan = (livePrice: number | null, firstHistoryYear: number | null): RetirementPlanState => {
   const [raw, setRaw] = useState<RawPlanInputs>(DEFAULT_INPUTS);
   const [path, setPath] = useState<PricePathId>(DEFAULT_PATH);
-  const [odds, setOdds] = useState<Record<PricePathId, string>>(DEFAULT_ODDS);
+  const [odds, setOdds] = useState<Record<OutcomeId, string>>(DEFAULT_ODDS);
   const validation = useMemo(() => validatePlanInputs(raw), [raw]);
 
   const plan = useMemo(() => {

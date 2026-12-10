@@ -13,7 +13,7 @@ A retirement planning tool built on Bitcoin's Power Law. Enter your Bitcoin, cas
 - **Inputs:** Bitcoin holdings, cash, annual withdrawal, years until retirement
 - **30-year verdict:** every annual withdrawal must be fully funded in the chosen stress test (below)
 - **Six stress tests:** pick one for the verdict, chart and table; the rest show their result and the Bitcoin they need
-- **Odds:** give each test a chance, and see how much of it your plan covers
+- **Odds:** set the odds of each outcome, and see how confident you can be in your plan
 - **Historical what-if:** the first year your *current* holdings would have passed the chosen test
 - **Smart withdrawals:** cash is spent first when Bitcoin is cheap relative to fair value, and Bitcoin is sold when it isn't
 
@@ -38,20 +38,21 @@ Bands: **floor** = 0.42 × fair value, **upper bound** = 2 × fair value.
 
 Each test sets the price of every withdrawal as a fraction of fair value. All of them open at **0.27**, the lowest daily close against fair value since 2012 (5 December 2026). That figure is fixed rather than read from the market, so the verdict doesn't get harsher after a crash or easier near a top.
 
-| Test | Price path | Starting odds | BTC needed* |
-|---|---|---|---|
-| Faster growth | Half the (log) gap to fair value closes every 8 months, with an exponent of 6.2 instead of 5.69 from December 2026 on; ends up above fair value | 8% | 4.71 |
-| Normal recovery | Half the (log) gap to fair value closes every 13 months | 42% | 5.38 |
-| **Half-speed recovery** (default) | Half the (log) gap to 0.84 closes every 26 months | 27% | 6.57 |
-| A record crash every four years | 0.27, 0.50, 0.75, 1.00, repeating | 6% | 6.82 |
-| Slower growth | Half-speed recovery, with an exponent of 4.65 instead of 5.69 from December 2026 on | 12% | 7.77 |
-| No recovery | 0.27 every year | 5% | 11.12 |
+| Test | Price path | Starting odds | Confidence | BTC needed* |
+|---|---|---|---|---|
+| Faster growth | Half the (log) gap to fair value closes every 8 months, with an exponent of 6.2 instead of 5.69 from December 2026 on; ends up above fair value | 8% | 8% | 4.71 |
+| Normal recovery | Half the (log) gap to fair value closes every 13 months | 40% | 48% | 5.38 |
+| **Half-speed recovery** (default) | Half the (log) gap to 0.84 closes every 26 months | 25% | 73% | 6.57 |
+| A record crash every four years | 0.27, 0.50, 0.75, 1.00, repeating | 5% | 78% | 6.82 |
+| Slower growth | Half-speed recovery, with an exponent of 4.65 instead of 5.69 from December 2026 on | 12% | 90% | 7.77 |
+| No recovery | 0.27 every year | 5% | 95% | 11.12 |
+| Bitcoin breaks | Not tested: the Power Law fails | 5% | | |
 
 \* $100,000 in the first year, rising 3% a year, for 30 years from January 2027, no cash.
 
 - **0.84** is the historical median price-to-fair-value ratio (2012 through September 2026).
 - **8, 13 and 26 months** are assumptions. Estimates from past prices run from about 7 to 13 months depending on the period.
-- **The odds are a judgment, not a calculation,** and you can change them. The combined figure adds up the odds of the tests your plan passes. It isn't the chance your plan succeeds: six tests can't cover everything.
+- **The odds are a judgment, not a calculation,** and you can change them. A test's confidence is the combined odds of it and every easier test. Passing all six gives 95%, because the last 5% is Bitcoin breaking.
 - **Faster and slower growth** are measured from December 2026, so for later retirements they open above or below 0.27. Savings are still bought at fair value.
 
 Retirement starts on the first of next month, plus the years until retirement (set 0 years on 24 October and retirement starts 1 November). Each retirement year has one withdrawal, taken on its first day to cover the next 12 months. The amount you enter is the first year's, and it rises 3% a year.

@@ -14,7 +14,7 @@ import {
   withdrawalRatio
 } from '../models/PricePath';
 import { DEFAULT_ODDS } from '../hooks/useRetirementPlan';
-import { bitcoinNeededToPass, buildRetirementPlan, firstPassingYear, hasPlanAssets, oddsOfLasting, projectSavings, ScenarioResult, simulateRetirement } from './retirementPlan';
+import { bitcoinNeededToPass, buildRetirementPlan, firstPassingYear, hasPlanAssets, oddsAreValid, OutcomeId, planConfidence, projectSavings, ScenarioResult, simulateRetirement, testConfidence } from './retirementPlan';
 
 const fv = (date: Date) => BitcoinPowerLaw.calculateFairValue(date);
 
@@ -287,7 +287,7 @@ describe('spending', () => {
 describe('README', () => {
   it('every BTC figure in the stress test table passes, and 0.01 less fails', () => {
     const readme = fs.readFileSync(path.join(__dirname, '..', '..', 'README.md'), 'utf8');
-    const figures = Array.from(readme.matchAll(/^\|.*\| \d+% \| (\d+\.\d\d) \|$/gm)).map(m => Number(m[1]));
+    const figures = Array.from(readme.matchAll(/^\|.*\| \d+% \| \d+% \| (\d+\.\d\d) \|$/gm)).map(m => Number(m[1]));
     expect(figures).toHaveLength(PRICE_PATHS.length);
     PRICE_PATHS.forEach((id, i) => {
       const passes = (bitcoin: number) => simulateRetirement({ bitcoin, cash: 0, annualWithdrawal: 100000, startDate: jan(2027), path: id }).passes;
@@ -297,23 +297,31 @@ describe('README', () => {
   });
 });
 
-describe('odds', () => {
-  const numbers = Object.fromEntries(Object.entries(DEFAULT_ODDS).map(([k, v]) => [k, Number(v)])) as Record<PricePathId, number>;
-  const results = (passing: PricePathId[]) => PRICE_PATHS.map(path =>
-    ({ path, result: { rows: [], fullyFundedYears: 0, passes: passing.includes(path) }, bitcoinNeeded: 1 })) as ScenarioResult[];
+describe('odds and confidence', () => {
+  const odds = Object.fromEntries(Object.entries(DEFAULT_ODDS).map(([k, v]) => [k, Number(v)])) as Record<OutcomeId, number>;
+  const inputs = { bitcoinAmount: 0, cashAmount: 0, annualWithdrawal: 100000, yearsUntilRetirement: 0, monthlySavingsEnabled: false, monthlySavingsAmount: 0 };
+  const planWith = (bitcoinAmount: number, yearsUntilRetirement = 0) =>
+    buildRetirementPlan({ ...inputs, bitcoinAmount, yearsUntilRetirement }, new Date(2026, 11, 10), 50000).scenarios;
 
-  it('the starting odds add up to 100%', () => {
-    expect(oddsOfLasting(results([...PRICE_PATHS]), numbers)).toBe(100);
-    expect(oddsOfLasting(results([]), numbers)).toBe(0);
+  it('the starting odds are valid, and a plan passing every test tops out at 95%', () => {
+    expect(oddsAreValid(odds)).toBe(true);
+    expect(planConfidence(planWith(100), odds)).toBe(95);
+    expect(planConfidence(planWith(0.1), odds)).toBe(0);
   });
 
-  it('adds the odds of the tests that pass', () => {
-    expect(oddsOfLasting(results(['fasterGrowth', 'normalRecovery', 'slowRecovery']), numbers)).toBe(77);
+  it('each test adds its odds to those of every easier test', () => {
+    const scenarios = planWith(1);
+    expect(scenarios.map(s => testConfidence(s, scenarios, odds))).toEqual([8, 48, 73, 78, 90, 95]);
+  });
+
+  it.each([0, 10, 30])('holding exactly what a test needs gives the confidence shown (retiring in %i years)', years => {
+    const scenarios = planWith(1, years);
+    scenarios.forEach(s => expect(planConfidence(planWith(s.bitcoinNeeded as number, years), odds)).toBe(testConfidence(s, scenarios, odds)));
   });
 
   it('refuses odds that are blank, negative or do not total 100', () => {
-    expect(oddsOfLasting(results([]), { ...numbers, slowRecovery: NaN })).toBeNull();
-    expect(oddsOfLasting(results([]), { ...numbers, slowRecovery: 28 })).toBeNull();
-    expect(oddsOfLasting(results([]), { ...numbers, slowRecovery: -27, normalRecovery: 96 })).toBeNull();
+    expect(oddsAreValid({ ...odds, slowRecovery: NaN })).toBe(false);
+    expect(oddsAreValid({ ...odds, broken: 6 })).toBe(false);
+    expect(oddsAreValid({ ...odds, slowRecovery: -25, normalRecovery: 90 })).toBe(false);
   });
 });

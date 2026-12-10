@@ -287,15 +287,23 @@ export const buildRetirementPlan = (inputs: PlanInputs, now: Date, livePrice: nu
   };
 };
 
-/**
- * The combined odds of the tests this plan passes, or null unless the odds are valid and add up to 100%.
- * `odds` is keyed by test, in percent.
- */
-export const oddsOfLasting = (scenarios: ScenarioResult[], odds: Record<PricePathId, number>): number | null => {
-  const values = scenarios.map(({ path }) => odds[path]);
-  if (values.some(v => !Number.isFinite(v) || v < 0)) return null;
-  if (Math.abs(values.reduce((sum, v) => sum + v, 0) - 100) > 0.01) return null;
-  return scenarios.reduce((sum, { path, result }) => sum + (result.passes ? odds[path] : 0), 0);
+/** Every outcome that carries odds: the tests, plus the Power Law breaking, which no test covers. */
+export const OUTCOMES = [...PRICE_PATHS, 'broken'] as const;
+export type OutcomeId = typeof OUTCOMES[number];
+
+/** True when every outcome has odds of zero or more (in percent) and they add up to 100. */
+export const oddsAreValid = (odds: Record<OutcomeId, number>): boolean =>
+  OUTCOMES.every(id => Number.isFinite(odds[id]) && odds[id] >= 0) &&
+  Math.abs(OUTCOMES.reduce((sum, id) => sum + odds[id], 0) - 100) <= 0.01;
+
+/** Confidence in this plan: the odds of the tests it passes. 'broken' never counts. */
+export const planConfidence = (scenarios: ScenarioResult[], odds: Record<OutcomeId, number>): number =>
+  scenarios.reduce((sum, { path, result }) => sum + (result.passes ? odds[path] : 0), 0);
+
+/** Confidence from passing `test` with Bitcoin alone: the odds of it and every test needing no more Bitcoin. */
+export const testConfidence = (test: ScenarioResult, scenarios: ScenarioResult[], odds: Record<OutcomeId, number>): number => {
+  const need = (s: ScenarioResult) => s.bitcoinNeeded ?? Infinity;
+  return scenarios.reduce((sum, s) => sum + (need(s) <= need(test) ? odds[s.path] : 0), 0);
 };
 
 /**
