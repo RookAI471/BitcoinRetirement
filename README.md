@@ -40,9 +40,9 @@ Each test sets the price of every withdrawal as a fraction of fair value. All of
 
 | Test | Price path | Starting odds | BTC needed* |
 |---|---|---|---|
-| Faster growth | Half the gap to fair value closes every 8 months. A cautious stand-in for upside | 8% | 4.66 |
-| Normal recovery | Half the gap to 0.76 closes every 13 months | 40% | 5.63 |
-| **Half-speed recovery** (default) | Half the gap to 0.76 closes every 26 months | 27% | 6.30 |
+| Faster growth | Half the (log) gap to fair value closes every 8 months. A cautious stand-in for upside | 8% | 4.66 |
+| Normal recovery | Half the (log) gap to 0.76 closes every 13 months | 40% | 5.63 |
+| **Half-speed recovery** (default) | Half the (log) gap to 0.76 closes every 26 months | 27% | 6.30 |
 | A record crash every four years | 0.27, 0.45, 0.60, 0.76, repeating | 5% | 6.63 |
 | No recovery | 0.27 every year | 8% | 9.86 |
 | Slower growth | Price grows from the record low with an exponent of 4.4 instead of 5.69, and never catches up | 12% | 13.10 |
