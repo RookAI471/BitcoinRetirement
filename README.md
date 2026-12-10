@@ -12,7 +12,7 @@ A retirement planning tool built on Bitcoin's Power Law. Enter your Bitcoin, cas
 ### Retirement test
 - **Inputs:** Bitcoin holdings, cash, annual withdrawal, years until retirement
 - **30-year verdict:** every annual withdrawal must be fully funded in the chosen stress test (below)
-- **Six stress tests:** pick one for the verdict, chart and table; the rest show their result and the Bitcoin they need
+- **Seven stress tests:** pick one for the verdict, chart and table; the rest show their result and the Bitcoin they need
 - **Odds:** set the odds of each outcome, and see how confident you can be in your plan
 - **Historical what-if:** the first year your *current* holdings would have passed the chosen test
 - **Smart withdrawals:** cash is spent first when Bitcoin is cheap relative to fair value, and Bitcoin is sold when it isn't
@@ -50,13 +50,15 @@ Each test sets the price of every withdrawal as a fraction of fair value. All of
 | **Half-speed recovery** (default) | Half the (log) gap to 0.84 closes every 26 months | 25% | 73% | 6.57 |
 | A record crash every four years | 0.27, 0.50, 0.75, 1.00, repeating | 5% | 78% | 6.82 |
 | Slower growth | Half-speed recovery, with an exponent of 4.65 instead of 5.69 from December 2026 on | 12% | 90% | 7.77 |
-| No recovery | 0.27 every year | 5% | 95% | 11.12 |
+| No recovery | 0.27 every year | 3% | 93% | 11.12 |
+| Lost years | Slides from 0.27 to 0.13 (−3σ) over four years, then half the (log) gap to 0.84 closes every 26 months | 2% | 95% | 12.37 |
 | Bitcoin breaks | Not tested: the Power Law fails | 5% | | |
 
 \* $100,000 in the first year, rising 3% a year, for 30 years from January 2027, no cash.
 
 - **0.84** is the historical median price-to-fair-value ratio (2012 through September 2026).
 - **8, 13 and 26 months** are assumptions. Estimates from past prices run from about 7 to 13 months depending on the period.
+- **Lost years** goes about as low as the Power Law allows: a full year below −3σ would count as it failing. It's hardest on plans with little cash, and "no recovery" is hardest on plans with several years of it.
 - **The odds are a judgment, not a calculation,** and you can change them. A test's confidence, which assumes no cash, is its odds plus those of every test that needs less Bitcoin. Your plan's confidence adds up the odds of the tests it passes, counting your cash. At the starting odds it tops out at 95%, because the last 5% is Bitcoin breaking.
 - **Faster and slower growth** are measured from December 2026, so for later retirements they open above or below 0.27. Savings are still bought at fair value.
 

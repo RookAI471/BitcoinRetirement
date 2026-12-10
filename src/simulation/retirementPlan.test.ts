@@ -49,6 +49,16 @@ describe('stress test price paths', () => {
     expect(new Set(ratios('neverRecovers'))).toEqual(new Set([0.27]));
   });
 
+  it('lost years slides to -3 sigma over four years, then recovers half the gap to 0.84 every 26 months', () => {
+    const path = ratios('lostYears', 50);
+    const low = 10 ** -0.9;
+    expect(path[2]).toBeCloseTo(Math.sqrt(0.27 * low), 10);
+    expect(path[4]).toBeCloseTo(low, 10);
+    expect(Math.min(...path)).toBe(path[4]);
+    expect(withdrawalRatio(jan(2027), 4 + 26 / 12, 'lostYears')).toBeCloseTo(Math.sqrt(low * MEDIAN_RATIO), 10);
+    expect(path[49]).toBeCloseTo(0.84, 4);
+  });
+
   it.each([['slowerGrowth', 4.65], ['fasterGrowth', 6.2]] as [PricePathId, number][])('%s: once recovered, price follows its own exponent', (path, exponent) => {
     const price = (year: number) => fv(jan(year)) * withdrawalRatio(jan(year), year - 2027, path);
     const days = (year: number) => BitcoinPowerLaw.getDaysSinceGenesis(jan(year));
@@ -62,7 +72,7 @@ describe('stress test price paths', () => {
 
 describe('reference fixtures ($100k in year one, rising 3% a year for 30 years, from 1 Jan 2027, BTC only)', () => {
   it.each([
-    ['fasterGrowth', 4.70], ['normalRecovery', 5.37], ['slowRecovery', 6.57], ['repeatCrash', 6.82], ['slowerGrowth', 7.76], ['neverRecovers', 11.11]
+    ['fasterGrowth', 4.70], ['normalRecovery', 5.37], ['slowRecovery', 6.57], ['repeatCrash', 6.82], ['slowerGrowth', 7.76], ['neverRecovers', 11.11], ['lostYears', 12.36]
   ] as [PricePathId, number][])('%s', (path, expected) => {
     const needed = bitcoinNeededToPass({ cash: 0, annualWithdrawal: 100000, startDate: jan(2027), path }) as number;
     expect(Math.abs(needed - expected)).toBeLessThan(0.02);
@@ -311,7 +321,7 @@ describe('odds and confidence', () => {
 
   it('each test adds its odds to those of every easier test', () => {
     const scenarios = planWith(1);
-    expect(scenarios.map(s => testConfidence(s, scenarios, odds))).toEqual([8, 48, 73, 78, 90, 95]);
+    expect(scenarios.map(s => testConfidence(s, scenarios, odds))).toEqual([8, 48, 73, 78, 90, 93, 95]);
   });
 
   it.each([0, 10, 30])('holding exactly what a test needs gives the confidence shown (retiring in %i years)', years => {

@@ -58,10 +58,10 @@ test.describe('retirement plan (stress tests)', () => {
     await expect(page.getByTestId('test-broken')).toContainText('Not tested');
     const odds = page.getByLabel('Odds of No recovery, percent');
     await odds.fill('20');
-    await expect(summary).toContainText('They now add up to 115%');
+    await expect(summary).toContainText('They now add up to 117%');
     await expect(page.getByRole('radio', { name: /Half-speed recovery/ })).toBeChecked();
     await page.getByRole('button', { name: 'Reset odds' }).click();
-    await expect(odds).toHaveValue('5');
+    await expect(odds).toHaveValue('3');
     await expect(summary).toContainText('lasts 30 years: 95%');
   });
 
