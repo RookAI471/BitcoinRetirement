@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { CartesianGrid, Legend, Line, LineChart, ReferenceDot, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { BitcoinPowerLaw } from '../models/PowerLaw';
-import { monthLabel, retirementYearStart, withdrawalRatio } from '../models/PricePath';
+import { monthLabel, retirementYearStart, withdrawalPrice } from '../models/PricePath';
 import { RETIREMENT_YEARS, RetirementPlan } from '../simulation/retirementPlan';
 import { BitcoinPriceData, BitcoinQuote, ChartDataPoint } from '../types/Bitcoin';
 import { formatPrice } from '../utils/format';
@@ -57,21 +57,14 @@ export const historyPoints = (history: BitcoinPriceData[], gapAfter: number | nu
   return points;
 };
 
-/**
- * Selected test's price on `timestamp`, or null outside retirement. The test sets a price / fair value ratio for each
- * annual withdrawal; between withdrawals the ratio moves steadily (in logs) from one to the next.
- */
-export const planPriceFor = (timestamp: number, plan: RetirementPlan): number | null => {
+/** Selected test's price for the retirement year containing `timestamp`, or null outside retirement. */
+const planPriceFor = (timestamp: number, plan: RetirementPlan): number | null => {
   const date = new Date(timestamp);
   const start = plan.retirementStart;
   if (date.getTime() < start.getTime()) return null;
   const months = (date.getFullYear() - start.getFullYear()) * 12 + (date.getMonth() - start.getMonth());
   const offset = Math.floor(months / 12);
-  if (offset >= RETIREMENT_YEARS) return null;
-  const [from, to] = [retirementYearStart(start, offset), retirementYearStart(start, offset + 1)];
-  const [fromRatio, toRatio] = [withdrawalRatio(from, offset, plan.path), withdrawalRatio(to, offset + 1, plan.path)];
-  const elapsed = (date.getTime() - from.getTime()) / (to.getTime() - from.getTime());
-  return BitcoinPowerLaw.calculateFairValue(date) * fromRatio * Math.pow(toRatio / fromRatio, elapsed);
+  return offset < RETIREMENT_YEARS ? withdrawalPrice(retirementYearStart(start, offset), offset, plan.path) : null;
 };
 
 const formatTooltipDate = (timestamp: number): string =>
@@ -112,7 +105,7 @@ const CustomTooltip = ({ active, payload, label }: any) => {
         </>
       )}
       {actualPrice === null && withdrawalPlanPrice != null && (
-        <p style={{ color: '#9c27b0' }}>{`Stress test: ${formatPrice(withdrawalPlanPrice)}`}</p>
+        <p style={{ color: '#9c27b0' }}>{`Stress test price for the year: ${formatPrice(withdrawalPlanPrice)}`}</p>
       )}
       {point.missingHistory && <p className="tooltip-future">No price data for this period</p>}
     </div>
@@ -215,7 +208,7 @@ const PriceChart: React.FC<PriceChartProps> = ({ history, quote, historyComplete
               <ReferenceDot key={`${key}-label`} x={lastPoint.timestamp} y={lastPoint[key]} r={0} ifOverflow="visible" label={{ value: name, position: 'right', fill: color, fontSize: 12 }} />
             ))}
             {plan && (
-              <Line type="monotone" dataKey="withdrawalPlanPrice" stroke="#9c27b0" strokeWidth={2} dot={false} connectNulls={false} name="Stress test" />
+              <Line type="monotone" dataKey="withdrawalPlanPrice" stroke="#9c27b0" strokeWidth={2} dot={false} connectNulls={false} name="Stress test (price used each year)" />
             )}
           </LineChart>
         </ResponsiveContainer>
