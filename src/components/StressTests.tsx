@@ -127,7 +127,7 @@ const StressTests: React.FC<StressTestsProps> = ({ plan, onSelect, odds, onOddsC
             Odds must be zero or more and add up to 100%. They now add up to {Math.round(total * 100) / 100}%.
           </p>
         )}
-        <p className="stress-test-note">The confidence beside each test assumes $0 cash: it's the odds of that test plus every test that needs less Bitcoin. The odds and recovery speeds are judgments, and these tests can't cover everything. Change the odds to your own.</p>
+        <p className="stress-test-note">The confidence beside each test assumes $0 cash: it's the odds of that test plus every test that needs less Bitcoin. The odds draw on Bitcoin's price history, the Power Law and long slumps in other markets. You can set your own.</p>
         <button type="button" className="stress-test-reset" onClick={() => onOddsChange(DEFAULT_ODDS)}>Reset odds</button>
       </div>
     </section>
