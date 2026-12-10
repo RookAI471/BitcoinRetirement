@@ -15,11 +15,14 @@ import { BitcoinPowerLaw } from '../models/PowerLaw';
 import { SmartWithdrawalStrategy } from '../utils/SmartWithdrawalStrategy';
 import { formatPrice } from '../utils/format';
 
-export const RETIREMENT_YEARS = 50;
+export const RETIREMENT_YEARS = 30;
+/** Spending rises this much each retirement year; the amount entered is the first year's. */
+export const SPENDING_GROWTH = 0.03;
 
 export interface PlanInputs {
   bitcoinAmount: number;
   cashAmount: number;
+  /** First-year spending in retirement. */
   annualWithdrawal: number;
   /** Retirement starts on the first of next month, plus this many years. */
   yearsUntilRetirement: number;
@@ -65,7 +68,7 @@ export interface RetirementSimulation {
   rows: SimulationRow[];
   /** Consecutive fully funded annual withdrawals. A partly funded year does not count. */
   fullyFundedYears: number;
-  /** True when all 50 withdrawals were fully funded. */
+  /** True when all RETIREMENT_YEARS withdrawals were fully funded. */
   passes: boolean;
 }
 
@@ -124,7 +127,7 @@ export const projectSavings = (monthlyAmount: number, now: Date, retirementStart
   return months;
 };
 
-/** One withdrawal at the start of each retirement year, priced on that date. */
+/** One withdrawal at the start of each retirement year, priced on that date and rising with SPENDING_GROWTH. */
 export const simulateRetirement = (params: {
   bitcoin: number;
   cash: number;
@@ -143,6 +146,7 @@ export const simulateRetirement = (params: {
   for (let offset = 0; offset < RETIREMENT_YEARS; offset++) {
     const date = retirementYearStart(params.startDate, offset);
     const fairValue = BitcoinPowerLaw.calculateFairValue(date);
+    const annualWithdrawal = params.annualWithdrawal * Math.pow(1 + SPENDING_GROWTH, offset);
     const bitcoinPrice = withdrawalPrice(date, offset, params.path);
 
     const decision = SmartWithdrawalStrategy.calculateWithdrawal({
@@ -150,7 +154,7 @@ export const simulateRetirement = (params: {
       currentDate: date,
       availableCash: remainingCash,
       availableBitcoin: remainingBitcoin,
-      withdrawalNeeded: params.annualWithdrawal
+      withdrawalNeeded: annualWithdrawal
     });
 
     remainingCash = Math.max(0, remainingCash - decision.useCashAmount);
@@ -180,7 +184,7 @@ export const simulateRetirement = (params: {
       bitcoinPrice,
       fairValue,
       priceBasis: withdrawalBasisLabel(withdrawalRatio(date, offset, params.path)),
-      annualWithdrawal: params.annualWithdrawal,
+      annualWithdrawal,
       fundedWithdrawal: decision.fundedWithdrawalAmount,
       withdrawalShortfall: decision.withdrawalShortfall,
       activity,
@@ -296,7 +300,7 @@ export const oddsOfLasting = (scenarios: ScenarioResult[], odds: Record<PricePat
 
 /**
  * What-if: the earliest year from `firstYear` through `lastYear` in which retiring on January 1
- * with today's BTC and cash (no future savings) would have passed the same 50-year test.
+ * with today's BTC and cash (no future savings) would have passed the same test.
  */
 export const firstPassingYear = (
   bitcoin: number,

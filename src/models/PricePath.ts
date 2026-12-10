@@ -13,7 +13,7 @@ export const MEDIAN_RATIO = 0.84;
 export const RECORD_LOW_RATIO = 0.27;
 export const RECORD_LOW_DATE = new Date('2026-12-05T00:00:00Z');
 
-/** Months for half the gap to close, measured on 2010-2026 history: 8-13 depending on the sample. The slow case doubles the slowest. */
+/** Months for half the gap to close. Assumptions: estimates on past prices run from about 7 to 13 depending on the period. */
 export const FAST_HALF_LIFE_MONTHS = 8;
 export const NORMAL_HALF_LIFE_MONTHS = 13;
 export const SLOW_HALF_LIFE_MONTHS = 26;
@@ -23,7 +23,7 @@ export const REPEAT_CRASH_RATIOS = [RECORD_LOW_RATIO, 0.5, 0.75, 1];
 export const SLOWER_EXPONENT = 4.65;
 export const FASTER_EXPONENT = 6.2;
 
-/** The selectable tests, mildest first. */
+/** The selectable tests, mildest first for a retirement in the next few years. */
 export const PRICE_PATHS = ['fasterGrowth', 'normalRecovery', 'slowRecovery', 'repeatCrash', 'slowerGrowth', 'neverRecovers'] as const;
 export type PricePathId = typeof PRICE_PATHS[number];
 export const DEFAULT_PATH: PricePathId = 'slowRecovery';

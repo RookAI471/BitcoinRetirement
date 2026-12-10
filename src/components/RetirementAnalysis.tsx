@@ -1,7 +1,7 @@
 import React from 'react';
 import { STRESS_TESTS } from './StressTests';
 import { monthLabel } from '../models/PricePath';
-import { RETIREMENT_YEARS, RetirementPlan } from '../simulation/retirementPlan';
+import { RETIREMENT_YEARS, RetirementPlan, SPENDING_GROWTH } from '../simulation/retirementPlan';
 import { PlanInputs } from '../simulation/retirementPlan';
 import { SmartWithdrawalStrategy } from '../utils/SmartWithdrawalStrategy';
 import { formatBtc, formatPrice, formatUsd } from '../utils/format';
@@ -29,7 +29,7 @@ const RetirementAnalysis: React.FC<RetirementAnalysisProps> = ({ inputs, plan, l
         <div className="status-header">
           <h4>📊 Retirement Analysis</h4>
           <div className={`status-indicator ${result.passes ? 'can-retire' : 'cannot-retire'}`}>
-            {result.passes ? '✅ Ready to Retire!' : '⏳ Keep Building...'}
+            {result.passes ? `✅ Passes the ${testName} test` : `⚠️ Doesn't pass the ${testName} test`}
           </div>
           {firstShortfall && (
             <div className="shortfall-banner">
@@ -89,7 +89,7 @@ const RetirementAnalysis: React.FC<RetirementAnalysisProps> = ({ inputs, plan, l
           <div className="withdrawal-analysis">
             <div className="withdrawal-item">
               <span className="withdrawal-label">Annual Withdrawal Need:</span>
-              <span className="withdrawal-value">{formatPrice(inputs.annualWithdrawal)}</span>
+              <span className="withdrawal-value">{formatPrice(inputs.annualWithdrawal)} in the first year, rising {SPENDING_GROWTH * 100}% a year</span>
             </div>
             <div className="withdrawal-item">
               <span className="withdrawal-label">Cash Buffer Available:</span>
@@ -100,7 +100,7 @@ const RetirementAnalysis: React.FC<RetirementAnalysisProps> = ({ inputs, plan, l
           {result.passes ? (
             <div className="already-retired">
               <div className="celebration-message">
-                <h4>🎉 Congratulations! {yearsAway > 0 ? `You can retire in ${yearsAway} year${yearsAway === 1 ? '' : 's'}!` : 'You can retire now!'}</h4>
+                <h4>✅ Passes the {testName} test</h4>
                 <p>
                   Your assets fund all {RETIREMENT_YEARS} years in the “{testName}” test, starting {startLabel}.
                 </p>

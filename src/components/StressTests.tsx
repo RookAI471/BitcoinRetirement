@@ -6,11 +6,11 @@ import { oddsOfLasting, RETIREMENT_YEARS, RetirementPlan } from '../simulation/r
 export const STRESS_TESTS: Record<PricePathId, { name: string; detail: string }> = {
   fasterGrowth: {
     name: 'Faster growth',
-    detail: 'Bitcoin recovers at the fast end of its historical speed, then grows faster than the Power Law and pulls above it (an exponent of 6.2 instead of 5.69).'
+    detail: 'Bitcoin recovers quickly (half the gap every 8 months), then grows faster than the Power Law and pulls above it (an exponent of 6.2 instead of 5.69).'
   },
   normalRecovery: {
     name: 'Normal recovery',
-    detail: 'Bitcoin recovers all the way to fair value, at the slow end of its historical speed, and stays there.'
+    detail: 'Bitcoin recovers all the way to fair value (half the gap every 13 months) and stays there.'
   },
   slowRecovery: {
     name: 'Half-speed recovery',
@@ -42,7 +42,6 @@ const StressTests: React.FC<StressTestsProps> = ({ plan, onSelect, odds, onOddsC
   PRICE_PATHS.forEach(path => { numericOdds[path] = odds[path].trim() === '' ? NaN : Number(odds[path]); });
   const lasting = oddsOfLasting(plan.scenarios, numericOdds);
   const total = PRICE_PATHS.reduce((sum, path) => sum + (Number.isFinite(numericOdds[path]) ? numericOdds[path] : 0), 0);
-  const isDefault = PRICE_PATHS.every(path => odds[path] === DEFAULT_ODDS[path]);
 
   return (
     <section className="stress-tests" data-testid="stress-tests">
@@ -91,16 +90,14 @@ const StressTests: React.FC<StressTestsProps> = ({ plan, onSelect, odds, onOddsC
       </fieldset>
       <div className="stress-test-summary" aria-live="polite" data-testid="odds-summary">
         {lasting !== null ? (
-          <p>At these odds, there's a <strong>{Math.round(lasting)}%</strong> chance your plan funds all {RETIREMENT_YEARS} years.</p>
+          <p>Your plan passes tests carrying <strong>{Math.round(lasting)}%</strong> of your odds.</p>
         ) : (
           <p className="scenario-result--fail">
             Odds must be zero or more and add up to 100%. They now add up to {Math.round(total * 100) / 100}%.
           </p>
         )}
-        <p className="stress-test-note">The starting odds are a judgment, not a calculation. Change them to your own.</p>
-        {!isDefault && (
-          <button type="button" className="stress-test-reset" onClick={() => onOddsChange(DEFAULT_ODDS)}>Reset odds</button>
-        )}
+        <p className="stress-test-note">The starting odds are a judgment, not a calculation, and these six tests don't cover everything that could happen. Change the odds to your own.</p>
+        <button type="button" className="stress-test-reset" onClick={() => onOddsChange(DEFAULT_ODDS)}>Reset odds</button>
       </div>
     </section>
   );

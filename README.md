@@ -1,6 +1,6 @@
 # Bitcoin Retirement Calculator
 
-A retirement planning tool built on Bitcoin's Power Law. Enter your Bitcoin, cash and annual spending, and the calculator tests whether your assets fund 50 years of withdrawals through a choice of stress tests.
+A retirement planning tool built on Bitcoin's Power Law. Enter your Bitcoin, cash and annual spending, and the calculator tests whether your assets fund 30 years of withdrawals through a choice of stress tests.
 
 ## Features
 
@@ -11,9 +11,9 @@ A retirement planning tool built on Bitcoin's Power Law. Enter your Bitcoin, cas
 
 ### Retirement test
 - **Inputs:** Bitcoin holdings, cash, annual withdrawal, years until retirement
-- **50-year verdict:** every annual withdrawal must be fully funded in the chosen stress test (below)
+- **30-year verdict:** every annual withdrawal must be fully funded in the chosen stress test (below)
 - **Six stress tests:** pick one for the verdict, chart and table; the rest show their result and the Bitcoin they need
-- **Odds:** give each test a chance, and see the combined chance your plan lasts
+- **Odds:** give each test a chance, and see how much of it your plan covers
 - **Historical what-if:** the first year your *current* holdings would have passed the chosen test
 - **Smart withdrawals:** cash is spent first when Bitcoin is cheap relative to fair value, and Bitcoin is sold when it isn't
 
@@ -40,21 +40,21 @@ Each test sets the price of every withdrawal as a fraction of fair value. All of
 
 | Test | Price path | Starting odds | BTC needed* |
 |---|---|---|---|
-| Faster growth | Half the (log) gap to fair value closes every 8 months, with an exponent of 6.2 instead of 5.69 from December 2026 on; ends up above fair value | 8% | 4.41 |
-| Normal recovery | Half the (log) gap to fair value closes every 13 months | 42% | 5.00 |
-| **Half-speed recovery** (default) | Half the (log) gap to 0.84 closes every 26 months | 27% | 6.08 |
-| A record crash every four years | 0.27, 0.50, 0.75, 1.00, repeating | 6% | 6.15 |
-| Slower growth | Half-speed recovery, with an exponent of 4.65 instead of 5.69 from December 2026 on | 12% | 7.04 |
-| No recovery | 0.27 every year | 5% | 9.86 |
+| Faster growth | Half the (log) gap to fair value closes every 8 months, with an exponent of 6.2 instead of 5.69 from December 2026 on; ends up above fair value | 8% | 4.71 |
+| Normal recovery | Half the (log) gap to fair value closes every 13 months | 42% | 5.38 |
+| **Half-speed recovery** (default) | Half the (log) gap to 0.84 closes every 26 months | 27% | 6.57 |
+| A record crash every four years | 0.27, 0.50, 0.75, 1.00, repeating | 6% | 6.82 |
+| Slower growth | Half-speed recovery, with an exponent of 4.65 instead of 5.69 from December 2026 on | 12% | 7.77 |
+| No recovery | 0.27 every year | 5% | 11.12 |
 
-\* $100,000 a year for 50 years from January 2027, no cash.
+\* $100,000 in the first year, rising 3% a year, for 30 years from January 2027, no cash.
 
 - **0.84** is the historical median price-to-fair-value ratio (2012 through September 2026).
-- **8 and 13 months** are the fast and slow ends of the recovery speed measured on 2010–2026 history.
-- **The odds are a judgment, not a calculation,** and you can change them. The combined figure adds up the odds of the tests your plan passes.
+- **8, 13 and 26 months** are assumptions. Estimates from past prices run from about 7 to 13 months depending on the period.
+- **The odds are a judgment, not a calculation,** and you can change them. The combined figure adds up the odds of the tests your plan passes. It isn't the chance your plan succeeds: six tests can't cover everything.
 - **Faster and slower growth** are measured from December 2026, so for later retirements they open above or below 0.27. Savings are still bought at fair value.
 
-Retirement starts on the first of next month, plus the years until retirement (set 0 years on 24 October and retirement starts 1 November). Each retirement year has one withdrawal, taken on its first day to cover the next 12 months.
+Retirement starts on the first of next month, plus the years until retirement (set 0 years on 24 October and retirement starts 1 November). Each retirement year has one withdrawal, taken on its first day to cover the next 12 months. The amount you enter is the first year's, and it rises 3% a year.
 
 ### Savings
 Monthly savings buy Bitcoin at that month's fair value, on the first of each month from next month until retirement starts: 12 purchases per year of saving.
@@ -111,7 +111,7 @@ All verification runs locally:
 ./VERIFY.sh            # npm ci, type check, unit tests, build, Playwright
 ./VERIFY.sh --skip-install
 ```
-Set `PLAYWRIGHT_PORT` if port 3210 is taken. The Playwright suite includes a golden test (`golden/v3-stress-tests.json`) that locks the default test's 50-year table and every test's result for 20 scenarios at a pinned date. Any change to those numbers has to be deliberate.
+Set `PLAYWRIGHT_PORT` if port 3210 is taken. The Playwright suite includes a golden test (`golden/v3-stress-tests.json`) that locks the default test's 30-year table and every test's result for 20 scenarios at a pinned date. Any change to those numbers has to be deliberate.
 
 ## Project structure
 
@@ -133,7 +133,7 @@ src/
 │   ├── PricePath.ts              # Stress test, purchase and valuation prices
 │   └── historicalStats.json      # Generated historical figures
 ├── simulation/
-│   ├── retirementPlan.ts         # Savings projection + 50-year simulation
+│   ├── retirementPlan.ts         # Savings projection + 30-year simulation
 │   └── validation.ts             # Input validation
 ├── services/BitcoinAPI.ts        # Bundled CSV + /api/bitcoin-data
 └── utils/                        # Withdrawal strategy, formatting

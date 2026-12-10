@@ -1,3 +1,5 @@
+import fs from 'fs';
+import path from 'path';
 import { BitcoinPowerLaw } from '../models/PowerLaw';
 import {
   DEFAULT_PATH,
@@ -17,7 +19,7 @@ import { bitcoinNeededToPass, buildRetirementPlan, firstPassingYear, hasPlanAsse
 const fv = (date: Date) => BitcoinPowerLaw.calculateFairValue(date);
 
 const jan = (year: number) => new Date(year, 0, 1);
-const ratios = (path: PricePathId, years = 50, startYear = 2027) =>
+const ratios = (path: PricePathId, years = 30, startYear = 2027) =>
   Array.from({ length: years }, (_, offset) => withdrawalRatio(jan(startYear + offset), offset, path));
 
 describe('stress test price paths', () => {
@@ -32,8 +34,8 @@ describe('stress test price paths', () => {
   it('recoveries close half the log gap per half-life, up to their target', () => {
     expect(withdrawalRatio(jan(2027), 13 / 12, 'normalRecovery')).toBeCloseTo(Math.sqrt(RECORD_LOW_RATIO), 10);
     expect(withdrawalRatio(jan(2027), 26 / 12, 'slowRecovery')).toBeCloseTo(Math.sqrt(RECORD_LOW_RATIO * MEDIAN_RATIO), 10);
-    expect(ratios('normalRecovery')[49]).toBeCloseTo(1, 4);
-    expect(ratios('slowRecovery')[49]).toBeCloseTo(0.84, 4);
+    expect(ratios('normalRecovery', 50)[49]).toBeCloseTo(1, 4);
+    expect(ratios('slowRecovery', 50)[49]).toBeCloseTo(0.84, 4);
   });
 
   it('only faster growth goes above fair value, and it does within four years', () => {
@@ -58,13 +60,13 @@ describe('stress test price paths', () => {
   });
 });
 
-describe('reference fixtures ($100k/yr for 50 years from 1 Jan 2027, BTC only)', () => {
+describe('reference fixtures ($100k in year one, rising 3% a year for 30 years, from 1 Jan 2027, BTC only)', () => {
   it.each([
-    ['fasterGrowth', 4.41], ['normalRecovery', 5.00], ['slowRecovery', 6.08], ['repeatCrash', 6.15], ['slowerGrowth', 7.04], ['neverRecovers', 9.86]
+    ['fasterGrowth', 4.70], ['normalRecovery', 5.37], ['slowRecovery', 6.57], ['repeatCrash', 6.82], ['slowerGrowth', 7.76], ['neverRecovers', 11.11]
   ] as [PricePathId, number][])('%s', (path, expected) => {
     const needed = bitcoinNeededToPass({ cash: 0, annualWithdrawal: 100000, startDate: jan(2027), path }) as number;
     expect(Math.abs(needed - expected)).toBeLessThan(0.02);
-    const closedForm = ratios(path).reduce((sum, ratio, o) => sum + 100000 / (fv(jan(2027 + o)) * ratio), 0);
+    const closedForm = ratios(path).reduce((sum, ratio, o) => sum + 100000 * 1.03 ** o / (fv(jan(2027 + o)) * ratio), 0);
     expect(needed).toBeCloseTo(closedForm, 4);
   });
 
@@ -85,8 +87,8 @@ describe('simulateRetirement: fully funded year count', () => {
     expect(result.rows[result.rows.length - 1].withdrawalShortfall).toBeGreaterThan(0);
   });
 
-  it('cash only: lasts exactly cash / withdrawal years', () => {
-    const result = run(0, 180000);
+  it('cash only: lasts until the rising withdrawals use it up', () => {
+    const result = run(0, 60000 + 61800 + 63654);
     expect(result.fullyFundedYears).toBe(3);
     expect(result.rows).toHaveLength(3); // depleted exactly at the end of year 3
   });
@@ -104,11 +106,11 @@ describe('simulateRetirement: fully funded year count', () => {
     expect(result.rows).toHaveLength(1);
   });
 
-  it('enough assets pass all 50 years', () => {
+  it('enough assets pass all 30 years', () => {
     const result = run(4, 0);
     expect(result.passes).toBe(true);
-    expect(result.fullyFundedYears).toBe(50);
-    expect(result.rows).toHaveLength(50);
+    expect(result.fullyFundedYears).toBe(30);
+    expect(result.rows).toHaveLength(30);
   });
 
   it.each([
@@ -270,6 +272,28 @@ describe('choosing a test', () => {
   it('the historical what-if uses the chosen test', () => {
     const mild = firstPassingYear(1, 0, 60000, 2012, 2070, 'fasterGrowth') as number;
     expect(firstPassingYear(1, 0, 60000, 2012, 2070, 'neverRecovers')).toBeGreaterThan(mild);
+  });
+});
+
+describe('spending', () => {
+  it('starts at the amount entered and rises 3% a year', () => {
+    const rows = simulateRetirement({ bitcoin: 20, cash: 0, annualWithdrawal: 100000, startDate: jan(2027), path: DEFAULT_PATH }).rows;
+    expect(rows[0].annualWithdrawal).toBe(100000);
+    expect(rows[1].annualWithdrawal).toBeCloseTo(103000, 6);
+    expect(rows[29].annualWithdrawal).toBeCloseTo(100000 * 1.03 ** 29, 4);
+  });
+});
+
+describe('README', () => {
+  it('every BTC figure in the stress test table passes, and 0.01 less fails', () => {
+    const readme = fs.readFileSync(path.join(__dirname, '..', '..', 'README.md'), 'utf8');
+    const figures = Array.from(readme.matchAll(/^\|.*\| \d+% \| (\d+\.\d\d) \|$/gm)).map(m => Number(m[1]));
+    expect(figures).toHaveLength(PRICE_PATHS.length);
+    PRICE_PATHS.forEach((id, i) => {
+      const passes = (bitcoin: number) => simulateRetirement({ bitcoin, cash: 0, annualWithdrawal: 100000, startDate: jan(2027), path: id }).passes;
+      expect(passes(figures[i])).toBe(true);
+      expect(passes(figures[i] - 0.01)).toBe(false);
+    });
   });
 });
 

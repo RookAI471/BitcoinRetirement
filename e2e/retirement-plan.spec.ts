@@ -26,47 +26,55 @@ test.describe('retirement plan (stress tests)', () => {
   });
 
   test('choosing a test changes the verdict and table', async ({ page }) => {
-    await setInputs(page, { bitcoin: '3.84', cash: '0', withdrawal: '60000', years: '0' });
+    await setInputs(page, { bitcoin: '4.2', cash: '0', withdrawal: '60000', years: '0' });
     await expect(page.getByText(/starting Nov 2026/)).toBeVisible();
     await expect(page.getByRole('radio', { name: /Half-speed recovery/ })).toBeChecked();
-    await expect(page.getByText('✅ Ready to Retire!')).toBeVisible();
+    await expect(page.getByText('✅ Passes the Half-speed recovery test').first()).toBeVisible();
 
     await page.getByRole('radio', { name: /No recovery/ }).check();
-    await expect(page.getByText(/50-Year Simulation: FAILED/)).toBeVisible();
-    await expect(page.getByTestId('test-neverRecovers')).toContainText(/Lasts \d+ of 50 years · needs \d+\.\d\d BTC \(assuming \$0 cash\)/);
+    await expect(page.getByText(/30-Year Simulation: FAILED/)).toBeVisible();
+    await expect(page.getByTestId('test-neverRecovers')).toContainText(/Lasts \d+ of 30 years · needs \d+\.\d\d BTC \(assuming \$0 cash\)/);
     await expect(withdrawalRows(page).nth(2).locator('td').nth(3)).toHaveText(usd(fairValue(retirementYear(2)) * 0.27));
 
     await page.getByRole('radio', { name: /Normal recovery/ }).check();
-    await expect(page.getByText(/50-Year Simulation: PASSED/)).toBeVisible();
+    await expect(page.getByText(/30-Year Simulation: PASSED/)).toBeVisible();
+  });
+
+  test('a pass in the mildest test never reads as "you can retire"', async ({ page }) => {
+    await setInputs(page, { bitcoin: '3.2', cash: '0', withdrawal: '60000', years: '0' });
+    await page.getByRole('radio', { name: /Faster growth/ }).check();
+    await expect(page.getByText('✅ Passes the Faster growth test').first()).toBeVisible();
+    await expect(page.getByTestId('odds-summary')).toContainText('8% of your odds');
+    await expect(page.locator('.chart-container')).not.toContainText(/can retire|Ready to Retire|Congratulations/i);
   });
 
   test('odds: start at 100%, add up the passing tests, and reject a bad total', async ({ page }) => {
     const summary = page.getByTestId('odds-summary');
-    await setInputs(page, { bitcoin: '3.84', cash: '0', withdrawal: '60000', years: '0' });
-    await expect(summary).toContainText('77% chance'); // faster 8 + normal 42 + half-speed 27
+    await setInputs(page, { bitcoin: '4.2', cash: '0', withdrawal: '60000', years: '0' });
+    await expect(summary).toContainText('77% of your odds'); // faster 8 + normal 42 + half-speed 27
     await setInputs(page, { bitcoin: '20', cash: '0', withdrawal: '60000', years: '0' });
-    await expect(summary).toContainText('100% chance');
+    await expect(summary).toContainText('100% of your odds');
     const odds = page.getByLabel('Odds of No recovery, percent');
     await odds.fill('20');
     await expect(summary).toContainText('They now add up to 115%');
     await expect(page.getByRole('radio', { name: /Half-speed recovery/ })).toBeChecked();
     await page.getByRole('button', { name: 'Reset odds' }).click();
     await expect(odds).toHaveValue('5');
-    await expect(summary).toContainText('100% chance');
+    await expect(summary).toContainText('100% of your odds');
   });
 
   test('stress tests fit a phone screen', async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 800 });
-    await setInputs(page, { bitcoin: '3.84', cash: '0', withdrawal: '60000', years: '0' });
+    await setInputs(page, { bitcoin: '4.2', cash: '0', withdrawal: '60000', years: '0' });
     const box = page.getByTestId('stress-tests');
     await expect(box).toBeVisible();
     expect(await box.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
   });
 
   test('cash-only portfolio gets a verdict', async ({ page }) => {
-    await setInputs(page, { bitcoin: '0', cash: '180000', withdrawal: '60000', years: '0' });
-    await expect(page.getByText(/50-Year Simulation: FAILED/)).toBeVisible();
-    await expect(page.getByText(/3 of 50 withdrawals are fully funded/)).toBeVisible();
+    await setInputs(page, { bitcoin: '0', cash: '190000', withdrawal: '60000', years: '0' });
+    await expect(page.getByText(/30-Year Simulation: FAILED/)).toBeVisible();
+    await expect(page.getByText(/3 of 30 withdrawals are fully funded/)).toBeVisible();
   });
 
   test('Bitcoin-at-retirement value and Total Assets agree (no cash)', async ({ page }) => {
@@ -88,10 +96,10 @@ test.describe('retirement plan (stress tests)', () => {
     const horizon = async () => Number(await page.getByTestId('price-chart').getAttribute('data-horizon-end'));
     await setInputs(page, { bitcoin: '3', cash: '0', withdrawal: '60000', years: '0' });
     expect(await horizon()).toBeLessThanOrEqual(2037);
-    await page.getByRole('button', { name: /Show full retirement \(through Nov 2075\)/ }).click();
+    await page.getByRole('button', { name: /Show full retirement \(through Nov 2055\)/ }).click();
     for (const years of [0, 10, 40, 50]) {
       await setInputs(page, { bitcoin: '3', cash: '0', withdrawal: '60000', years: String(years) });
-      expect(await horizon()).toBeGreaterThanOrEqual(2026 + years + 49);
+      expect(await horizon()).toBeGreaterThanOrEqual(2026 + years + 29);
     }
     await page.getByRole('button', { name: 'Show next 10 years' }).click();
     expect(await horizon()).toBeLessThanOrEqual(2037);
@@ -164,7 +172,7 @@ test.describe('outside UTC', () => {
   test('retirement still starts on the first of next month in local time', async ({ page }) => {
     await mockMarket(page);
     await page.goto('/');
-    await setInputs(page, { bitcoin: '3.84', cash: '0', withdrawal: '60000', years: '0' });
+    await setInputs(page, { bitcoin: '4.2', cash: '0', withdrawal: '60000', years: '0' });
     await expect(withdrawalRows(page).first().locator('td').first()).toContainText('Nov 2026 – Oct 2027');
     await expect(page.getByText(/starting Nov 2026/)).toBeVisible();
   });

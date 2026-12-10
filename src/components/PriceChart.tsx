@@ -98,7 +98,7 @@ const PriceChart: React.FC<PriceChartProps> = ({ history, quote, historyComplete
   const floorRatio = quote.price / floorValue;
   const upperBoundRatio = quote.price / upperBound;
 
-  // Default view projects 10 years; the full retirement is one click away (a 50-year
+  // Default view projects 10 years; the full retirement is one click away (a decades-long
   // projection squeezes the price history into a sliver).
   const [showFullRetirement, setShowFullRetirement] = useState(false);
   const lastWithdrawal = plan ? retirementYearStart(plan.retirementStart, RETIREMENT_YEARS - 1) : null;
