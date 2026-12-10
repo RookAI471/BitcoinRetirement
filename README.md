@@ -1,20 +1,20 @@
 # Bitcoin Retirement Calculator
 
-A retirement planning tool built on Bitcoin's Power Law. Enter your Bitcoin, cash and annual spending, and the calculator tests whether your assets fund 50 years of withdrawals through a deliberately harsh opening stretch.
+A retirement planning tool built on Bitcoin's Power Law. Enter your Bitcoin, cash and annual spending, and the calculator tests whether your assets fund 50 years of withdrawals through a choice of stress tests.
 
 ## Features
 
 ### Power Law chart
 - **Price history** from 2012 to today with the Power Law fair value, floor (0.42×) and upper bound (2×)
 - **Live quote** from Coinbase, with the data source and age shown next to the price
-- **Projection** far enough ahead to cover your whole retirement, with your stress path drawn on the chart
+- **Projection** far enough ahead to cover your whole retirement, with your chosen stress test drawn on the chart
 
 ### Retirement test
 - **Inputs:** Bitcoin holdings, cash, annual withdrawal, years until retirement
-- **50-year verdict:** every annual withdrawal must be fully funded on the stress path (below)
-- **Floor-forever stress line:** how many years your assets would last if Bitcoin stayed at the floor every year
-- **Adverse scenarios:** three harsher paths on the same Power Law trend (below), with the Bitcoin each one needs
-- **Historical what-if:** the first year your *current* holdings would have passed the same test
+- **50-year verdict:** every annual withdrawal must be fully funded in the chosen stress test (below)
+- **Six stress tests:** pick one for the verdict, chart and table; the rest show their result and the Bitcoin they need
+- **Odds:** give each test a chance, and see the combined chance your plan lasts
+- **Historical what-if:** the first year your *current* holdings would have passed the chosen test
 - **Smart withdrawals:** cash is spent first when Bitcoin is cheap relative to fair value, and Bitcoin is sold when it isn't
 
 ### Monthly savings
@@ -34,26 +34,27 @@ log10 P(t) = -16.509 + 5.690 log10(t)
 
 Bands: **floor** = 0.42 × fair value, **upper bound** = 2 × fair value.
 
-### Withdrawals: the stress path
+### Withdrawals: the stress tests
 
-| Retirement year | Bitcoin price used |
-|---|---|
-| 1–3 | Floor (0.42 × fair value) |
-| 4 | Recovery (0.855 × fair value, 75% of the way from floor to fair value) |
-| 5–50 | 0.76 × fair value (about 10% below the historical median price-to-fair-value ratio of 0.84, 2012 through September 2026) |
+Each test sets the price of every withdrawal as a fraction of fair value. All of them open at **0.27**, the lowest daily close against fair value since 2012 (5 December 2026). That figure is fixed rather than read from the market, so the verdict doesn't get harsher after a crash or easier near a top.
 
-No retirement year is priced above fair value. Retirement starts on the first of next month, plus the years until retirement (set 0 years on 24 October and retirement starts 1 November). Each retirement year has one withdrawal, taken on its first day to cover the next 12 months and priced at that date's fair value times the ratio above.
+| Test | Price path | Starting odds | BTC needed* |
+|---|---|---|---|
+| Faster growth | Half the gap to fair value closes every 8 months. A cautious stand-in for upside | 8% | 4.66 |
+| Normal recovery | Half the gap to 0.76 closes every 13 months | 40% | 5.63 |
+| **Half-speed recovery** (default) | Half the gap to 0.76 closes every 26 months | 27% | 6.30 |
+| A record crash every four years | 0.27, 0.45, 0.60, 0.76, repeating | 5% | 6.63 |
+| No recovery | 0.27 every year | 8% | 9.86 |
+| Slower growth | Price grows from the record low with an exponent of 4.4 instead of 5.69, and never catches up | 12% | 13.10 |
 
-The first years matter most: on this path roughly 80% of all the Bitcoin a retiree ever sells goes in the first five years, when prices are lowest. That's why the path opens with three floor years.
+\* $100,000 a year for 50 years from January 2027, no cash.
 
-### Adverse scenarios
-These keep the Power Law trend unchanged and only change how far below it Bitcoin is sold. They inform; the verdict still uses the stress path.
+- **0.76** is about 10% below the historical median price-to-fair-value ratio (0.84, 2012 through September 2026).
+- **8 and 13 months** are the fast and slow ends of the recovery speed measured on 2010–2026 history.
+- **The odds are a judgment, not a calculation,** and you can change them. The combined figure adds up the odds of the tests your plan passes.
+- **Slower growth** is measured from December 2026, so later retirements start further below the trend. Savings are still bought at fair value.
 
-| Scenario | Price used, as a fraction of fair value |
-|---|---|
-| Normal recovery from a record low | Starts at 0.27 (5 December 2026, the lowest daily close since 2012); half the gap to 0.76 closes every 13 months, the slow end of the 8–13 months measured on 2010–2026 history |
-| Half-speed recovery | Same start; half the gap closes every 26 months |
-| A record crash every four years | 0.27, 0.45, 0.60, 0.76, repeating (assumed ratios, deliberately severe) |
+No retirement year is priced above fair value. Retirement starts on the first of next month, plus the years until retirement (set 0 years on 24 October and retirement starts 1 November). Each retirement year has one withdrawal, taken on its first day to cover the next 12 months.
 
 ### Savings
 Monthly savings buy Bitcoin at that month's fair value, on the first of each month from next month until retirement starts: 12 purchases per year of saving.
@@ -61,7 +62,7 @@ Monthly savings buy Bitcoin at that month's fair value, on the first of each mon
 ### Scope
 - No taxes are modeled.
 - Cash earns nothing.
-- The stress path is a planning rule, not a forecast.
+- The stress tests are planning rules, not forecasts.
 
 ## Privacy
 
@@ -110,7 +111,7 @@ All verification runs locally:
 ./VERIFY.sh            # npm ci, type check, unit tests, build, Playwright
 ./VERIFY.sh --skip-install
 ```
-Set `PLAYWRIGHT_PORT` if port 3210 is taken. The Playwright suite includes a golden test (`golden/v2-stress-path.json`) that locks the full 50-year table for 20 scenarios at a pinned date. Any change to those numbers has to be deliberate.
+Set `PLAYWRIGHT_PORT` if port 3210 is taken. The Playwright suite includes a golden test (`golden/v3-stress-tests.json`) that locks the default test's 50-year table and every test's result for 20 scenarios at a pinned date. Any change to those numbers has to be deliberate.
 
 ## Project structure
 
@@ -118,9 +119,10 @@ Set `PLAYWRIGHT_PORT` if port 3210 is taken. The Playwright suite includes a gol
 src/
 ├── components/
 │   ├── BitcoinChart.tsx          # Page: composes the pieces below
-│   ├── PriceChart.tsx            # Stats header + Power Law chart + stress-path line
+│   ├── PriceChart.tsx            # Stats header + Power Law chart + stress test line
 │   ├── RetirementInputsPanel.tsx # Inputs, validation messages, savings
-│   ├── RetirementAnalysis.tsx    # Verdict, floor-forever line, what-if, assets
+│   ├── StressTests.tsx           # Stress test choice, results and odds
+│   ├── RetirementAnalysis.tsx    # Verdict, what-if, assets
 │   ├── WithdrawalTable.tsx       # Year-by-year table
 │   └── MarketDataStatus.tsx      # Quote source / freshness badge
 ├── hooks/
@@ -128,7 +130,7 @@ src/
 │   └── useRetirementPlan.ts      # Inputs → validated plan
 ├── models/
 │   ├── PowerLaw.ts               # Power Law curve and bands
-│   ├── PricePath.ts              # Stress path, purchase and valuation prices
+│   ├── PricePath.ts              # Stress test, purchase and valuation prices
 │   └── historicalStats.json      # Generated historical figures
 ├── simulation/
 │   ├── retirementPlan.ts         # Savings projection + 50-year simulation

@@ -3,10 +3,10 @@ import fs from 'fs';
 import path from 'path';
 import { mockMarket, setInputs } from './fixtures';
 
-// Golden v2: the stress-path model's full table and verdicts at a pinned date.
+// Golden v3: the default test's full table and verdicts at a pinned date.
 // GOLDEN_WRITE=1 records the file; otherwise the UI must reproduce it exactly.
 // Any change to these numbers must name its reason in the commit/PR.
-const GOLDEN_FILE = path.join(__dirname, '..', 'golden', 'v2-stress-path.json');
+const GOLDEN_FILE = path.join(__dirname, '..', 'golden', 'v3-stress-tests.json');
 
 const PORTFOLIOS = [
   { name: 'A', bitcoin: '1', cash: '100000', withdrawal: '60000' },
@@ -23,7 +23,7 @@ const CASES = [
   { id: 'cash-only-long', inputs: { bitcoin: '0', cash: '5000000', withdrawal: '60000', years: '0', savings: undefined } }
 ];
 
-test('stress-path tables match golden v2', async ({ page }) => {
+test('stress test tables match golden v3', async ({ page }) => {
   test.setTimeout(240_000);
   await mockMarket(page);
   const captured: Record<string, unknown> = {};
@@ -34,7 +34,8 @@ test('stress-path tables match golden v2', async ({ page }) => {
     await expect(page.locator('.projection-table tbody tr').first()).toBeVisible();
     captured[c.id] = {
       verdict: (await page.locator('.simulation-verdict h5').textContent())?.trim(),
-      floorForever: (await page.getByTestId('floor-forever-years').textContent())?.trim(),
+      tests: await page.locator('.stress-test').evaluateAll(els => els.map(el =>
+        `${el.querySelector('strong')?.textContent}: ${el.querySelector('.stress-test-figures')?.textContent}`)),
       totalAssets: (await page.getByTestId('total-assets').textContent())?.trim(),
       rows: await page.locator('.projection-table tbody tr').evaluateAll(trs => trs.map(tr =>
         Array.from(tr.querySelectorAll('td')).map(td => (td.textContent || '').trim()).join(' | ')))

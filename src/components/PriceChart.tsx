@@ -48,14 +48,14 @@ export const historyPoints = (history: BitcoinPriceData[], gapAfter: number | nu
   return points;
 };
 
-/** Stress-path price for the retirement year containing `timestamp`, or null outside retirement. */
+/** Selected test's price for the retirement year containing `timestamp`, or null outside retirement. */
 const planPriceFor = (timestamp: number, plan: RetirementPlan): number | null => {
   const date = new Date(timestamp);
   const start = plan.retirementStart;
   if (date.getTime() < start.getTime()) return null;
   const months = (date.getFullYear() - start.getFullYear()) * 12 + (date.getMonth() - start.getMonth());
   const offset = Math.floor(months / 12);
-  return offset < RETIREMENT_YEARS ? withdrawalPrice(retirementYearStart(start, offset), offset) : null;
+  return offset < RETIREMENT_YEARS ? withdrawalPrice(retirementYearStart(start, offset), offset, plan.path) : null;
 };
 
 const formatTooltipDate = (timestamp: number): string =>
@@ -205,7 +205,7 @@ const PriceChart: React.FC<PriceChartProps> = ({ history, quote, historyComplete
             <Line type="monotone" dataKey="powerLawFloor" stroke="#4caf50" strokeWidth={2} dot={false} strokeDasharray="3 3" name="Power Law Floor (0.42x)" />
             <Line type="monotone" dataKey="powerLawUpperBound" stroke="#ff5722" strokeWidth={2} dot={false} strokeDasharray="7 3" name="Power Law Upper Bound (2x)" />
             {plan && (
-              <Line type="monotone" dataKey="withdrawalPlanPrice" stroke="#9c27b0" strokeWidth={2} dot={false} connectNulls={false} name="Retirement Stress Path" />
+              <Line type="monotone" dataKey="withdrawalPlanPrice" stroke="#9c27b0" strokeWidth={2} dot={false} connectNulls={false} name="Selected stress test" />
             )}
           </LineChart>
         </ResponsiveContainer>

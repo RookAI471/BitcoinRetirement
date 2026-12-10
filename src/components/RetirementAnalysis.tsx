@@ -1,5 +1,5 @@
 import React from 'react';
-import AdverseScenarios from './AdverseScenarios';
+import { STRESS_TESTS } from './StressTests';
 import { monthLabel } from '../models/PricePath';
 import { RETIREMENT_YEARS, RetirementPlan } from '../simulation/retirementPlan';
 import { PlanInputs } from '../simulation/retirementPlan';
@@ -16,9 +16,10 @@ interface RetirementAnalysisProps {
 const RetirementAnalysis: React.FC<RetirementAnalysisProps> = ({ inputs, plan, livePrice, historicalYear }) => {
   const yearsAway = inputs.yearsUntilRetirement;
   const startLabel = monthLabel(plan.retirementStart);
-  const { stress, floorForever } = plan;
-  const firstShortfall = stress.rows.find(row => row.withdrawalShortfall > 0);
-  const lastRow = stress.rows[stress.rows.length - 1];
+  const { result } = plan;
+  const testName = STRESS_TESTS[plan.path].name;
+  const firstShortfall = result.rows.find(row => row.withdrawalShortfall > 0);
+  const lastRow = result.rows[result.rows.length - 1];
   const totalAssets = plan.bitcoinAtRetirement * plan.valuationPrice + inputs.cashAmount;
   const valuationLabel = yearsAway > 0 ? `fair value on 1 ${startLabel}` : 'current price';
 
@@ -27,8 +28,8 @@ const RetirementAnalysis: React.FC<RetirementAnalysisProps> = ({ inputs, plan, l
       <div className="retirement-status">
         <div className="status-header">
           <h4>📊 Retirement Analysis</h4>
-          <div className={`status-indicator ${stress.passes ? 'can-retire' : 'cannot-retire'}`}>
-            {stress.passes ? '✅ Ready to Retire!' : '⏳ Keep Building...'}
+          <div className={`status-indicator ${result.passes ? 'can-retire' : 'cannot-retire'}`}>
+            {result.passes ? '✅ Ready to Retire!' : '⏳ Keep Building...'}
           </div>
           {firstShortfall && (
             <div className="shortfall-banner">
@@ -38,24 +39,12 @@ const RetirementAnalysis: React.FC<RetirementAnalysisProps> = ({ inputs, plan, l
           )}
         </div>
 
-        <div className="floor-forever">
-          <h5>🧱 Stress test: floor forever</h5>
-          <p>
-            If Bitcoin stayed at the Power Law floor (0.42× fair value) every year, your assets would last{' '}
-            <strong data-testid="floor-forever-years">
-              {floorForever.passes ? `all ${RETIREMENT_YEARS} years` : `${floorForever.fullyFundedYears} year${floorForever.fullyFundedYears === 1 ? '' : 's'}`}
-            </strong>.
-          </p>
-        </div>
-
-        <AdverseScenarios scenarios={plan.scenarios} bitcoinAtRetirement={plan.bitcoinAtRetirement} />
-
         {historicalYear !== null && (
           <div className="historical-retirement-info">
             <h5>✨ Historical What-If</h5>
             <p className="historical-note">
               With your current holdings ({formatBtc(inputs.bitcoinAmount)} and {formatUsd(inputs.cashAmount)} cash, no future savings),
-              this plan would first have passed in <strong data-testid="historical-year">{historicalYear}</strong>.
+              this plan would first have passed the “{testName}” test in <strong data-testid="historical-year">{historicalYear}</strong>.
             </p>
           </div>
         )}
@@ -108,20 +97,19 @@ const RetirementAnalysis: React.FC<RetirementAnalysisProps> = ({ inputs, plan, l
             </div>
           </div>
 
-          {stress.passes ? (
+          {result.passes ? (
             <div className="already-retired">
               <div className="celebration-message">
                 <h4>🎉 Congratulations! {yearsAway > 0 ? `You can retire in ${yearsAway} year${yearsAway === 1 ? '' : 's'}!` : 'You can retire now!'}</h4>
                 <p>
-                  Your assets fund all {RETIREMENT_YEARS} years on the stress path (3 years at the floor, a recovery year,
-                  then 0.76× fair value), starting {startLabel}.
+                  Your assets fund all {RETIREMENT_YEARS} years in the “{testName}” test, starting {startLabel}.
                 </p>
               </div>
             </div>
           ) : (
             <div className="projected-retirement">
               <p className="projection-note">
-                Your assets won't fund {RETIREMENT_YEARS} years of withdrawals on the stress path. Consider adding Bitcoin or
+                Your assets won't fund {RETIREMENT_YEARS} years of withdrawals in the “{testName}” test. Consider adding Bitcoin or
                 cash, saving longer, or reducing annual withdrawals. The table below shows the exact year.
               </p>
             </div>
@@ -173,10 +161,10 @@ const RetirementAnalysis: React.FC<RetirementAnalysisProps> = ({ inputs, plan, l
         );
       })()}
 
-      <div className={`simulation-verdict ${stress.passes ? 'simulation-verdict--pass' : 'simulation-verdict--fail'}`}>
-        <h5>{stress.passes ? `✅ ${RETIREMENT_YEARS}-Year Simulation: PASSED` : `⚠️ ${RETIREMENT_YEARS}-Year Simulation: FAILED`}</h5>
-        {stress.passes ? (
-          <p>All {RETIREMENT_YEARS} annual withdrawals are fully funded on the stress path.</p>
+      <div className={`simulation-verdict ${result.passes ? 'simulation-verdict--pass' : 'simulation-verdict--fail'}`}>
+        <h5>{result.passes ? `✅ ${RETIREMENT_YEARS}-Year Simulation: PASSED` : `⚠️ ${RETIREMENT_YEARS}-Year Simulation: FAILED`}</h5>
+        {result.passes ? (
+          <p>All {RETIREMENT_YEARS} annual withdrawals are fully funded in the “{testName}” test.</p>
         ) : (
           <p>
             <strong>
@@ -184,7 +172,7 @@ const RetirementAnalysis: React.FC<RetirementAnalysisProps> = ({ inputs, plan, l
                 ? `Withdrawal shortfall for ${firstShortfall.periodLabel}: requested ${formatPrice(firstShortfall.annualWithdrawal)}, funded ${formatPrice(firstShortfall.fundedWithdrawal)}.`
                 : `Assets are depleted after the withdrawal for ${lastRow.periodLabel}.`}
             </strong>{' '}
-            {stress.fullyFundedYears} of {RETIREMENT_YEARS} withdrawals are fully funded.
+            {result.fullyFundedYears} of {RETIREMENT_YEARS} withdrawals are fully funded.
           </p>
         )}
       </div>

@@ -4,6 +4,7 @@ import { useRetirementPlan } from '../hooks/useRetirementPlan';
 import PriceChart from './PriceChart';
 import RetirementAnalysis from './RetirementAnalysis';
 import RetirementInputsPanel from './RetirementInputsPanel';
+import StressTests from './StressTests';
 import WithdrawalTable from './WithdrawalTable';
 
 const BitcoinChart: React.FC = () => {
@@ -13,7 +14,7 @@ const BitcoinChart: React.FC = () => {
     () => (market.history.length > 0 ? new Date(market.history[0].timestamp).getFullYear() : null),
     [market.history]
   );
-  const { raw, setField, validation, plan, historicalYear } = useRetirementPlan(livePrice, firstHistoryYear);
+  const { raw, setField, validation, plan, historicalYear, setPath, odds, setOdds } = useRetirementPlan(livePrice, firstHistoryYear);
 
   if (market.initialLoading) {
     return (
@@ -47,6 +48,7 @@ const BitcoinChart: React.FC = () => {
       <RetirementInputsPanel raw={raw} setField={setField} validation={validation} plan={plan} />
       {plan && validation.inputs && livePrice !== null && (
         <>
+          <StressTests plan={plan} onSelect={setPath} odds={odds} onOddsChange={setOdds} />
           <RetirementAnalysis inputs={validation.inputs} plan={plan} livePrice={livePrice} historicalYear={historicalYear} />
           <WithdrawalTable plan={plan} />
         </>

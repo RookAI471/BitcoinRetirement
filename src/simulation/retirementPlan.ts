@@ -1,12 +1,15 @@
 import {
+  DEFAULT_PATH,
   monthLabel,
+  PRICE_PATHS,
+  PricePathId,
   purchasePrice,
   retirementStartDate,
   retirementValuationPrice,
   retirementYearStart,
   withdrawalBasisLabel,
   withdrawalPrice,
-  WithdrawalPath
+  withdrawalRatio
 } from '../models/PricePath';
 import { BitcoinPowerLaw } from '../models/PowerLaw';
 import { SmartWithdrawalStrategy } from '../utils/SmartWithdrawalStrategy';
@@ -75,21 +78,19 @@ export interface RetirementPlan {
   /** Price used to value holdings at the start of retirement. */
   valuationPrice: number;
   accumulationRows: SimulationRow[];
-  stress: RetirementSimulation;
-  floorForever: RetirementSimulation;
-  scenarios: AdverseScenario[];
+  /** The selected test: drives the verdict, table and chart. */
+  path: PricePathId;
+  result: RetirementSimulation;
+  /** Every test, in PRICE_PATHS order. */
+  scenarios: ScenarioResult[];
 }
 
-export type AdversePath = 'normalRecovery' | 'slowRecovery' | 'repeatCrash';
-
-export interface AdverseScenario {
-  path: AdversePath;
+export interface ScenarioResult {
+  path: PricePathId;
   result: RetirementSimulation;
   /** Smallest BTC holding at retirement (with the same cash) that funds every year, or null if above the search limit. */
   bitcoinNeeded: number | null;
 }
-
-export const ADVERSE_PATHS: AdversePath[] = ['normalRecovery', 'slowRecovery', 'repeatCrash'];
 
 export const hasPlanAssets = (inputs: PlanInputs): boolean =>
   inputs.bitcoinAmount > 0 || inputs.cashAmount > 0 || (inputs.monthlySavingsEnabled && inputs.monthlySavingsAmount > 0);
@@ -129,7 +130,7 @@ export const simulateRetirement = (params: {
   cash: number;
   annualWithdrawal: number;
   startDate: Date;
-  path: WithdrawalPath;
+  path: PricePathId;
 }): RetirementSimulation => {
   const rows: SimulationRow[] = [];
   let remainingBitcoin = Math.max(0, params.bitcoin);
@@ -178,7 +179,7 @@ export const simulateRetirement = (params: {
       phase: offset === 0 ? 'RETIREMENT START' : 'WITHDRAWAL',
       bitcoinPrice,
       fairValue,
-      priceBasis: withdrawalBasisLabel(offset, params.path),
+      priceBasis: withdrawalBasisLabel(withdrawalRatio(date, offset, params.path)),
       annualWithdrawal: params.annualWithdrawal,
       fundedWithdrawal: decision.fundedWithdrawalAmount,
       withdrawalShortfall: decision.withdrawalShortfall,
@@ -254,20 +255,19 @@ const accumulationRows = (savings: SavingsMonth[], startingBitcoin: number, cash
   return rows;
 };
 
-export const buildRetirementPlan = (inputs: PlanInputs, now: Date, livePrice: number): RetirementPlan => {
+export const buildRetirementPlan = (inputs: PlanInputs, now: Date, livePrice: number, path: PricePathId = DEFAULT_PATH): RetirementPlan => {
   const years = Math.max(0, Math.floor(inputs.yearsUntilRetirement));
   const retirementStart = retirementStartDate(now, years);
   const savings = inputs.monthlySavingsEnabled ? projectSavings(inputs.monthlySavingsAmount, now, retirementStart) : [];
   const last = savings[savings.length - 1];
   const projectedBitcoin = last ? last.totalBitcoinPurchased : 0;
   const bitcoinAtRetirement = inputs.bitcoinAmount + projectedBitcoin;
-  const simulate = (path: WithdrawalPath) => simulateRetirement({
-    bitcoin: bitcoinAtRetirement,
-    cash: inputs.cashAmount,
-    annualWithdrawal: inputs.annualWithdrawal,
-    startDate: retirementStart,
-    path
-  });
+  const shared = { cash: inputs.cashAmount, annualWithdrawal: inputs.annualWithdrawal, startDate: retirementStart };
+  const scenarios = PRICE_PATHS.map(id => ({
+    path: id,
+    result: simulateRetirement({ ...shared, bitcoin: bitcoinAtRetirement, path: id }),
+    bitcoinNeeded: bitcoinNeededToPass({ ...shared, path: id })
+  }));
 
   return {
     retirementStart,
@@ -277,19 +277,21 @@ export const buildRetirementPlan = (inputs: PlanInputs, now: Date, livePrice: nu
     bitcoinAtRetirement,
     valuationPrice: retirementValuationPrice(retirementStart, years === 0, livePrice),
     accumulationRows: accumulationRows(savings, inputs.bitcoinAmount, inputs.cashAmount),
-    stress: simulate('stress'),
-    floorForever: simulate('floorForever'),
-    scenarios: ADVERSE_PATHS.map(path => ({
-      path,
-      result: simulate(path),
-      bitcoinNeeded: bitcoinNeededToPass({
-        cash: inputs.cashAmount,
-        annualWithdrawal: inputs.annualWithdrawal,
-        startDate: retirementStart,
-        path
-      })
-    }))
+    path,
+    result: scenarios[PRICE_PATHS.indexOf(path)].result,
+    scenarios
   };
+};
+
+/**
+ * The combined odds of the tests this plan passes, or null unless the odds are valid and add up to 100%.
+ * `odds` is keyed by test, in percent.
+ */
+export const oddsOfLasting = (scenarios: ScenarioResult[], odds: Record<PricePathId, number>): number | null => {
+  const values = scenarios.map(({ path }) => odds[path]);
+  if (values.some(v => !Number.isFinite(v) || v < 0)) return null;
+  if (Math.abs(values.reduce((sum, v) => sum + v, 0) - 100) > 0.01) return null;
+  return scenarios.reduce((sum, { path, result }) => sum + (result.passes ? odds[path] : 0), 0);
 };
 
 /**
@@ -301,11 +303,12 @@ export const firstPassingYear = (
   cash: number,
   annualWithdrawal: number,
   firstYear: number,
-  lastYear: number
+  lastYear: number,
+  path: PricePathId = DEFAULT_PATH
 ): number | null => {
   if (annualWithdrawal <= 0 || (bitcoin <= 0 && cash <= 0)) return null;
   for (let year = firstYear; year <= lastYear; year++) {
-    const result = simulateRetirement({ bitcoin, cash, annualWithdrawal, startDate: new Date(year, 0, 1), path: 'stress' });
+    const result = simulateRetirement({ bitcoin, cash, annualWithdrawal, startDate: new Date(year, 0, 1), path });
     if (result.passes) return year;
   }
   return null;

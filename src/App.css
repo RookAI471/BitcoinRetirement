@@ -878,44 +878,48 @@ main {
   color: #f0f0f0;
 }
 
-.floor-forever {
-  margin: 15px 0;
-  padding: 12px 15px;
-  background: rgba(76, 175, 80, 0.08);
-  border: 1px solid rgba(76, 175, 80, 0.4);
-  border-radius: 8px;
-  text-align: left;
-}
-
-.floor-forever h5 {
-  margin: 0 0 6px;
-  color: #4caf50;
-  font-size: 1em;
-}
-
-.floor-forever p {
-  margin: 0;
-  color: #f0f0f0;
-}
-
-.adverse-scenarios {
-  margin: 15px 0;
-  padding: 12px 15px;
+/* Stress test selector */
+.stress-tests {
+  margin: 20px 0;
+  padding: 15px;
   background: rgba(247, 147, 26, 0.07);
   border: 1px solid rgba(247, 147, 26, 0.4);
-  border-radius: 8px;
+  border-radius: 12px;
   text-align: left;
   color: #f0f0f0;
 }
 
-.adverse-scenarios h5 { margin: 0 0 6px; color: #f7931a; font-size: 1em; }
-.adverse-scenarios p { margin: 0; }
-.adverse-scenarios ul { list-style: none; margin: 12px 0 0; padding: 0; }
-.adverse-scenarios li { padding: 10px 0; border-top: 1px solid rgba(255, 255, 255, 0.15); }
-.scenario-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; margin-bottom: 4px; }
-.scenario--pass .scenario-result { color: #2ed573; }
-.scenario--fail .scenario-result { color: #ff8791; }
-.scenario-figures { color: #c4c4c4; font-size: 0.9em; }
+.stress-tests h3 { margin: 0 0 6px; color: #f7931a; }
+.stress-tests p { margin: 0; }
+.stress-tests fieldset { border: 0; margin: 12px 0 0; padding: 0; min-width: 0; }
+.stress-tests legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.stress-test { display: flex; gap: 12px; align-items: flex-start; padding: 10px; border-top: 1px solid rgba(255, 255, 255, 0.15); }
+.stress-test--selected { background: rgba(247, 147, 26, 0.14); border-radius: 8px; }
+.stress-test-choice { flex: 1; min-width: 0; display: flex; gap: 10px; cursor: pointer; }
+.stress-test-choice input { flex: none; width: 18px; height: 18px; margin: 2px 0 0; accent-color: #f7931a; }
+.stress-test-text > span { display: block; margin-top: 3px; }
+.stress-test-figures { color: #c4c4c4; font-size: 0.9em; }
+.scenario-result--pass { color: #2ed573; }
+.scenario-result--fail { color: #ff8791; }
+.stress-test-odds { flex: none; display: flex; align-items: center; gap: 4px; }
+.stress-test-odds input {
+  width: 58px;
+  padding: 6px;
+  text-align: right;
+  font-size: 16px;
+  color: #fff;
+  background: rgba(0, 0, 0, 0.35);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 6px;
+}
+.stress-test-summary { margin-top: 12px; padding-top: 12px; border-top: 1px solid rgba(255, 255, 255, 0.3); }
+.stress-tests .stress-test-note { margin-top: 6px; color: #c4c4c4; font-size: 0.9em; }
+.stress-test-reset { background: none; border: 0; padding: 4px 0; color: #f7931a; text-decoration: underline; cursor: pointer; font: inherit; }
+@media (max-width: 600px) {
+  .stress-test { flex-direction: column; gap: 8px; }
+  .stress-test-odds { margin-left: 28px; }
+  .stress-test-odds::before { content: 'Odds'; margin-right: 4px; }
+}
 
 /* 50-year verdict box */
 .simulation-verdict {
