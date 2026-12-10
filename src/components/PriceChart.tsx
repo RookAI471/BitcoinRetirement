@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { CartesianGrid, Legend, Line, LineChart, ReferenceDot, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { BitcoinPowerLaw } from '../models/PowerLaw';
-import { monthLabel, retirementYearStart, withdrawalPrice } from '../models/PricePath';
+import { monthLabel, retirementYearStart, withdrawalRatio } from '../models/PricePath';
 import { RETIREMENT_YEARS, RetirementPlan } from '../simulation/retirementPlan';
 import { BitcoinPriceData, BitcoinQuote, ChartDataPoint } from '../types/Bitcoin';
 import { formatPrice } from '../utils/format';
@@ -57,14 +57,21 @@ export const historyPoints = (history: BitcoinPriceData[], gapAfter: number | nu
   return points;
 };
 
-/** Selected test's price for the retirement year containing `timestamp`, or null outside retirement. */
-const planPriceFor = (timestamp: number, plan: RetirementPlan): number | null => {
+/**
+ * Selected test's price on `timestamp`, or null outside retirement. The test sets a price / fair value ratio for each
+ * annual withdrawal; between withdrawals the ratio moves steadily (in logs) from one to the next.
+ */
+export const planPriceFor = (timestamp: number, plan: RetirementPlan): number | null => {
   const date = new Date(timestamp);
   const start = plan.retirementStart;
   if (date.getTime() < start.getTime()) return null;
   const months = (date.getFullYear() - start.getFullYear()) * 12 + (date.getMonth() - start.getMonth());
   const offset = Math.floor(months / 12);
-  return offset < RETIREMENT_YEARS ? withdrawalPrice(retirementYearStart(start, offset), offset, plan.path) : null;
+  if (offset >= RETIREMENT_YEARS) return null;
+  const [from, to] = [retirementYearStart(start, offset), retirementYearStart(start, offset + 1)];
+  const [fromRatio, toRatio] = [withdrawalRatio(from, offset, plan.path), withdrawalRatio(to, offset + 1, plan.path)];
+  const elapsed = (date.getTime() - from.getTime()) / (to.getTime() - from.getTime());
+  return BitcoinPowerLaw.calculateFairValue(date) * fromRatio * Math.pow(toRatio / fromRatio, elapsed);
 };
 
 const formatTooltipDate = (timestamp: number): string =>

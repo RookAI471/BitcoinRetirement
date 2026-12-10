@@ -30,7 +30,7 @@ export const STRESS_TESTS: Record<PricePathId, { name: string; detail: string }>
   },
   lostYears: {
     name: 'Lost years',
-    detail: 'Bitcoin slides for four years to −3σ (0.13× fair value), about as far as it can without breaking the Power Law, then recovers at half speed to 0.84×.'
+    detail: 'Bitcoin falls further behind fair value for four years, down to −3σ (0.13×), about as far as it can without breaking the Power Law. Then it recovers at half speed to 0.84×.'
   }
 };
 
