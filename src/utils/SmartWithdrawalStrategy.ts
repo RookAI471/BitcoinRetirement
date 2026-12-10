@@ -60,8 +60,6 @@ export class SmartWithdrawalStrategy {
     } = context;
 
     const fairValue = BitcoinPowerLaw.calculateFairValue(currentDate);
-    const floorValue = BitcoinPowerLaw.calculateFloorPrice(currentDate);
-    const upperBound = BitcoinPowerLaw.calculateUpperBound(currentDate);
     const fairValueRatio = currentBitcoinPrice / fairValue;
 
     const rawDecision = emergencyMode
@@ -70,8 +68,6 @@ export class SmartWithdrawalStrategy {
         fairValueRatio,
         currentBitcoinPrice,
         fairValue,
-        floorValue,
-        upperBound,
         availableCash,
         availableBitcoin,
         withdrawalNeeded
@@ -90,8 +86,6 @@ export class SmartWithdrawalStrategy {
     fairValueRatio: number,
     currentPrice: number,
     fairValue: number,
-    floorValue: number,
-    upperBound: number,
     availableCash: number,
     availableBitcoin: number,
     withdrawalNeeded: number

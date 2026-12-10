@@ -5,7 +5,7 @@ import { formatUsd } from '../utils/format';
 
 const basisClass = (basis: string): string => {
   const ratio = parseFloat(basis); // savings rows ("Fair value…") have no ratio
-  if (ratio < 0.42) return 'basis-floor';
+  if (ratio < 0.5) return 'basis-floor';
   if (ratio < 0.7) return 'basis-recovery';
   if (ratio < 0.95) return 'basis-long-run';
   return 'basis-fair';

@@ -26,8 +26,9 @@ const powerLawPoint = (date: Date, actualPrice: number | null): ChartDataPoint =
   date: date.toISOString().split('T')[0],
   actualPrice,
   powerLawPrice: BitcoinPowerLaw.calculateFairValue(date),
-  powerLawFloor: BitcoinPowerLaw.calculateFloorPrice(date),
-  powerLawUpperBound: BitcoinPowerLaw.calculateUpperBound(date),
+  lowerBand: BitcoinPowerLaw.calculateBand(date, -1),
+  upperBand: BitcoinPowerLaw.calculateBand(date, 1),
+  breakLine: BitcoinPowerLaw.calculateBand(date, -3),
   timestamp: date.getTime()
 });
 
@@ -61,6 +62,8 @@ const planPriceFor = (timestamp: number, plan: RetirementPlan): number | null =>
 const formatTooltipDate = (timestamp: number): string =>
   new Date(timestamp).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
 
+const formatSigmas = (sigmas: number): string => `${sigmas < 0 ? '−' : '+'}${Math.abs(sigmas).toFixed(1)}σ`;
+
 const CustomTooltip = ({ active, payload, label }: any) => {
   if (!active || !payload || payload.length === 0) return null;
   const valueOf = (key: string) => payload.find((entry: any) => entry.dataKey === key)?.value ?? null;
@@ -78,8 +81,7 @@ const CustomTooltip = ({ active, payload, label }: any) => {
       {actual !== null && fair && (
         <>
           <p className="tooltip-ratio">{`Fair Value Ratio: ${(actual / fair).toFixed(2)}x`}</p>
-          <p className="tooltip-ratio">{`Floor Ratio: ${(actual / (fair * 0.42)).toFixed(2)}x`}</p>
-          <p className="tooltip-ratio">{`Upper Bound Ratio (2x): ${(actual / (fair * 2)).toFixed(2)}x`}</p>
+          <p className="tooltip-ratio">{`Distance from fair value: ${formatSigmas(BitcoinPowerLaw.sigmasFromFairValue(actual, new Date(label)))}`}</p>
         </>
       )}
       {actual === null && (payload[0]?.payload?.missingHistory
@@ -92,11 +94,8 @@ const CustomTooltip = ({ active, payload, label }: any) => {
 const PriceChart: React.FC<PriceChartProps> = ({ history, quote, historyComplete, historyGapAfter = null, refreshing, plan }) => {
   const now = new Date();
   const fairValue = BitcoinPowerLaw.calculateFairValue(now);
-  const floorValue = BitcoinPowerLaw.calculateFloorPrice(now);
-  const upperBound = BitcoinPowerLaw.calculateUpperBound(now);
+  const sigmas = BitcoinPowerLaw.sigmasFromFairValue(quote.price, now);
   const priceRatio = quote.price / fairValue;
-  const floorRatio = quote.price / floorValue;
-  const upperBoundRatio = quote.price / upperBound;
 
   // Default view projects 10 years; the full retirement is one click away (a decades-long
   // projection squeezes the price history into a sliver).
@@ -147,12 +146,16 @@ const PriceChart: React.FC<PriceChartProps> = ({ history, quote, historyComplete
             <span className="stat-value">{formatPrice(fairValue)}</span>
           </div>
           <div className="stat">
-            <span className="stat-label">Upper Bound (2x Fair Value):</span>
-            <span className="stat-value">{formatPrice(upperBound)}</span>
+            <span className="stat-label">Upper Band, +1σ (2×):</span>
+            <span className="stat-value">{formatPrice(BitcoinPowerLaw.calculateBand(now, 1))}</span>
           </div>
           <div className="stat">
-            <span className="stat-label">Floor Value (0.42x):</span>
-            <span className="stat-value">{formatPrice(floorValue)}</span>
+            <span className="stat-label">Lower Band, −1σ (0.5×):</span>
+            <span className="stat-value">{formatPrice(BitcoinPowerLaw.calculateBand(now, -1))}</span>
+          </div>
+          <div className="stat">
+            <span className="stat-label">Break Line, −3σ (0.13×):</span>
+            <span className="stat-value">{formatPrice(BitcoinPowerLaw.calculateBand(now, -3))}</span>
           </div>
           <div className="stat">
             <span className="stat-label">Fair Value Ratio:</span>
@@ -161,18 +164,16 @@ const PriceChart: React.FC<PriceChartProps> = ({ history, quote, historyComplete
             </span>
           </div>
           <div className="stat">
-            <span className="stat-label">Upper Bound Ratio:</span>
-            <span className={`stat-value ${upperBoundRatio > 0.7 ? 'above-fair' : 'below-fair'}`}>
-              {upperBoundRatio.toFixed(2)}x {upperBoundRatio > 0.7 ? '(Near Peak)' : '(Below Peak)'}
-            </span>
-          </div>
-          <div className="stat">
-            <span className="stat-label">Floor Ratio:</span>
-            <span className={`stat-value ${floorRatio > 1 ? 'above-fair' : 'below-fair'}`}>
-              {floorRatio.toFixed(2)}x {floorRatio > 1 ? '(Above Floor)' : '(Below Floor)'}
+            <span className="stat-label">Distance from Fair Value:</span>
+            <span className={`stat-value ${sigmas > 0 ? 'above-fair' : 'below-fair'}`}>
+              {formatSigmas(sigmas)} {Math.abs(sigmas) <= 1 ? '(Usual range)' : sigmas > 0 ? '(Above usual range)' : '(Below usual range)'}
             </span>
           </div>
         </div>
+        <p className="band-note">
+          σ is Bitcoin's typical distance from fair value, about a factor of two. The −1σ line is an area of interest, not a hard
+          floor. The Power Law would fail if Bitcoin spent a full year below −3σ.
+        </p>
       </div>
 
       {plan && planExtendsBeyondDefault && (
@@ -202,8 +203,9 @@ const PriceChart: React.FC<PriceChartProps> = ({ history, quote, historyComplete
             <Legend />
             <Line type="monotone" dataKey="actualPrice" stroke="#f7931a" strokeWidth={2} dot={false} connectNulls={false} name="Actual Bitcoin Price" />
             <Line type="monotone" dataKey="powerLawPrice" stroke="#2196f3" strokeWidth={2} dot={false} strokeDasharray="5 5" name="Published Santostasi/Perrenod 2026" />
-            <Line type="monotone" dataKey="powerLawFloor" stroke="#4caf50" strokeWidth={2} dot={false} strokeDasharray="3 3" name="Power Law Floor (0.42x)" />
-            <Line type="monotone" dataKey="powerLawUpperBound" stroke="#ff5722" strokeWidth={2} dot={false} strokeDasharray="7 3" name="Power Law Upper Bound (2x)" />
+            <Line type="monotone" dataKey="upperBand" stroke="#ff5722" strokeWidth={2} dot={false} strokeDasharray="7 3" name="Upper band, +1σ (2×)" />
+            <Line type="monotone" dataKey="lowerBand" stroke="#4caf50" strokeWidth={2} dot={false} strokeDasharray="3 3" name="Lower band, −1σ (0.5×)" />
+            <Line type="monotone" dataKey="breakLine" stroke="#ff4757" strokeWidth={1.5} dot={false} strokeDasharray="2 5" name="Break line, −3σ (0.13×)" />
             {plan && (
               <Line type="monotone" dataKey="withdrawalPlanPrice" stroke="#9c27b0" strokeWidth={2} dot={false} connectNulls={false} name="Selected stress test" />
             )}

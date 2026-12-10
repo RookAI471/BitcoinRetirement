@@ -44,8 +44,10 @@ export interface ChartDataPoint {
   date: string;
   actualPrice: number | null;
   powerLawPrice: number;
-  powerLawFloor: number;
-  powerLawUpperBound: number;
+  /** Fair value minus one, plus one and minus three standard deviations. */
+  lowerBand: number;
+  upperBand: number;
+  breakLine: number;
   timestamp: number;
   /** Price in the selected stress test for this point's retirement year (when retirement inputs are valid) */
   withdrawalPlanPrice?: number | null;

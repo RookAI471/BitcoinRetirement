@@ -79,6 +79,14 @@ test.describe('retirement plan (stress tests)', () => {
     }
   });
 
+  test('header shows the σ bands, with no fixed 0.42 floor', async ({ page }) => {
+    const header = page.locator('.chart-header');
+    const distance = Math.log10(LIVE_PRICE / fairValue(new Date('2026-10-24T12:00:00Z'))) / 0.3;
+    await expect(header).toContainText(`−${Math.abs(distance).toFixed(1)}σ`);
+    await expect(header).toContainText('Lower Band, −1σ (0.5×)');
+    await expect(page.locator('.chart-container')).not.toContainText(/0\.42/);
+  });
+
   test('cash-only portfolio gets a verdict', async ({ page }) => {
     await setInputs(page, { bitcoin: '0', cash: '190000', withdrawal: '60000', years: '0' });
     await expect(page.getByText(/30-Year Simulation: FAILED/)).toBeVisible();

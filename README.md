@@ -5,7 +5,7 @@ A retirement planning tool built on Bitcoin's Power Law. Enter your Bitcoin, cas
 ## Features
 
 ### Power Law chart
-- **Price history** from 2012 to today with the Power Law fair value, floor (0.42×) and upper bound (2×)
+- **Price history** from 2012 to today with the Power Law fair value, its usual range (±1σ: 0.5× to 2×) and the −3σ break line (0.13×)
 - **Live quote** from Coinbase, with the data source and age shown next to the price
 - **Projection** far enough ahead to cover your whole retirement, with your chosen stress test drawn on the chart
 
@@ -32,7 +32,10 @@ log10 P(t) = -16.509 + 5.690 log10(t)
 - `P(t)` is the benchmark Bitcoin price in USD
 - `t` is days since the Genesis block (January 3, 2009, 18:15:05 UTC)
 
-Bands: **floor** = 0.42 × fair value, **upper bound** = 2 × fair value.
+Bands use σ = 0.30 in log10, the typical distance of the price from the curve in Santostasi & Perrenod:
+
+- **±1σ** is 0.5× to 2× fair value, the usual range. The lower edge is an area of interest, not a hard floor.
+- **−3σ** is 0.13× fair value. A full year below it would count as the Power Law failing.
 
 ### Withdrawals: the stress tests
 
