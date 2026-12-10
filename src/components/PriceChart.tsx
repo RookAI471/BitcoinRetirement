@@ -105,7 +105,7 @@ const CustomTooltip = ({ active, payload, label }: any) => {
         </>
       )}
       {actualPrice === null && withdrawalPlanPrice != null && (
-        <p style={{ color: '#9c27b0' }}>{`Stress test: ${formatPrice(withdrawalPlanPrice)}`}</p>
+        <p style={{ color: '#9c27b0' }}>{`Stress test price for the year: ${formatPrice(withdrawalPlanPrice)}`}</p>
       )}
       {point.missingHistory && <p className="tooltip-future">No price data for this period</p>}
     </div>
@@ -208,7 +208,7 @@ const PriceChart: React.FC<PriceChartProps> = ({ history, quote, historyComplete
               <ReferenceDot key={`${key}-label`} x={lastPoint.timestamp} y={lastPoint[key]} r={0} ifOverflow="visible" label={{ value: name, position: 'right', fill: color, fontSize: 12 }} />
             ))}
             {plan && (
-              <Line type="monotone" dataKey="withdrawalPlanPrice" stroke="#9c27b0" strokeWidth={2} dot={false} connectNulls={false} name="Stress test" />
+              <Line type="monotone" dataKey="withdrawalPlanPrice" stroke="#9c27b0" strokeWidth={2} dot={false} connectNulls={false} name="Stress test (price used each year)" />
             )}
           </LineChart>
         </ResponsiveContainer>

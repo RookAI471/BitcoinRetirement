@@ -24,7 +24,8 @@ export const DEFAULT_ODDS: Record<OutcomeId, string> = {
   slowRecovery: '25',
   repeatCrash: '5',
   slowerGrowth: '12',
-  neverRecovers: '5',
+  neverRecovers: '3',
+  lostYears: '2',
   broken: '5'
 };
 

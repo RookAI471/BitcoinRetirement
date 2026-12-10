@@ -27,6 +27,10 @@ export const STRESS_TESTS: Record<PricePathId, { name: string; detail: string }>
   neverRecovers: {
     name: 'No recovery',
     detail: 'Bitcoin keeps growing with the Power Law but stays at the record low (0.27× fair value) for good.'
+  },
+  lostYears: {
+    name: 'Lost years',
+    detail: 'Bitcoin falls further behind fair value for four years, down to −3σ (0.13×), about as far as it can without breaking the Power Law. Then it recovers at half speed to 0.84×.'
   }
 };
 

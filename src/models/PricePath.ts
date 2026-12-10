@@ -19,18 +19,21 @@ export const NORMAL_HALF_LIFE_MONTHS = 13;
 export const SLOW_HALF_LIFE_MONTHS = 26;
 /** Repeat-crash test: the record low every fourth year, climbing back to fair value in between. */
 export const REPEAT_CRASH_RATIOS = [RECORD_LOW_RATIO, 0.5, 0.75, 1];
+/** Lost-years test: a steady slide (in log price) to -3 sigma, the level that breaks the Power Law if it lasts a year, then a half-speed recovery. */
+export const SLIDE_YEARS = 4;
+export const SLIDE_LOW_RATIO = Math.pow(10, -0.9);
 /** Growth exponents for the slower and faster tests, from the record low date onward, against the published 5.69. */
 export const SLOWER_EXPONENT = 4.65;
 export const FASTER_EXPONENT = 6.2;
 
 /** The selectable tests, mildest first for a retirement in the next few years. */
-export const PRICE_PATHS = ['fasterGrowth', 'normalRecovery', 'slowRecovery', 'repeatCrash', 'slowerGrowth', 'neverRecovers'] as const;
+export const PRICE_PATHS = ['fasterGrowth', 'normalRecovery', 'slowRecovery', 'repeatCrash', 'slowerGrowth', 'neverRecovers', 'lostYears'] as const;
 export type PricePathId = typeof PRICE_PATHS[number];
 export const DEFAULT_PATH: PricePathId = 'slowRecovery';
 
-/** From the record low up to `target`, closing half the remaining (log) gap every `halfLifeMonths`. */
-const recovery = (offset: number, halfLifeMonths: number, target: number): number =>
-  target * Math.pow(RECORD_LOW_RATIO / target, Math.pow(0.5, (offset * 12) / halfLifeMonths));
+/** From `low` (the record low unless given) up to `target`, closing half the remaining (log) gap every `halfLifeMonths`. */
+const recovery = (offset: number, halfLifeMonths: number, target: number, low: number = RECORD_LOW_RATIO): number =>
+  target * Math.pow(low / target, Math.pow(0.5, (offset * 12) / halfLifeMonths));
 
 /** How far a trend with `exponent` has moved from the published one since the record low. 1 before that date. */
 const trendDrift = (date: Date, exponent: number): number => {
@@ -47,6 +50,9 @@ export const withdrawalRatio = (date: Date, offset: number, path: PricePathId): 
     case 'repeatCrash': return REPEAT_CRASH_RATIOS[offset % REPEAT_CRASH_RATIOS.length];
     case 'slowerGrowth': return recovery(offset, SLOW_HALF_LIFE_MONTHS, MEDIAN_RATIO) * trendDrift(date, SLOWER_EXPONENT);
     case 'neverRecovers': return RECORD_LOW_RATIO;
+    case 'lostYears': return offset <= SLIDE_YEARS
+      ? RECORD_LOW_RATIO * Math.pow(SLIDE_LOW_RATIO / RECORD_LOW_RATIO, offset / SLIDE_YEARS)
+      : recovery(offset - SLIDE_YEARS, SLOW_HALF_LIFE_MONTHS, MEDIAN_RATIO, SLIDE_LOW_RATIO);
   }
 };
 
