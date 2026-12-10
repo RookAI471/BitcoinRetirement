@@ -2,12 +2,12 @@
   "A-sav0-yrs0": {
     "verdict": "⚠️ 50-Year Simulation: FAILED",
     "tests": [
-      "Faster growth: ⚠️ Lasts 14 of 50 years · needs 1.07 BTC",
-      "Normal recovery: ⚠️ Lasts 7 of 50 years · needs 1.34 BTC",
-      "Half-speed recovery: ⚠️ Lasts 3 of 50 years · needs 1.88 BTC",
-      "A record crash every four years: ⚠️ Lasts 4 of 50 years · needs 2.06 BTC",
-      "Slower growth: ⚠️ Lasts 3 of 50 years · needs 2.43 BTC",
-      "No recovery: ⚠️ Lasts 2 of 50 years · needs 4.06 BTC"
+      "Faster growth: ⚠️ Lasts 14 of 50 years · needs 2.80 BTC (assuming $0 cash)",
+      "Normal recovery: ⚠️ Lasts 7 of 50 years · needs 3.15 BTC (assuming $0 cash)",
+      "Half-speed recovery: ⚠️ Lasts 3 of 50 years · needs 3.83 BTC (assuming $0 cash)",
+      "A record crash every four years: ⚠️ Lasts 4 of 50 years · needs 3.87 BTC (assuming $0 cash)",
+      "Slower growth: ⚠️ Lasts 3 of 50 years · needs 4.40 BTC (assuming $0 cash)",
+      "No recovery: ⚠️ Lasts 2 of 50 years · needs 6.20 BTC (assuming $0 cash)"
     ],
     "totalAssets": "$184K",
     "rows": [
@@ -20,12 +20,12 @@
   "A-sav0-yrs5": {
     "verdict": "✅ 50-Year Simulation: PASSED",
     "tests": [
-      "Faster growth: ✅ Funds all 50 years · needs 0.31 BTC",
-      "Normal recovery: ✅ Funds all 50 years · needs 0.44 BTC",
-      "Half-speed recovery: ✅ Funds all 50 years · needs 0.60 BTC",
-      "A record crash every four years: ✅ Funds all 50 years · needs 0.70 BTC",
-      "Slower growth: ✅ Funds all 50 years · needs 0.99 BTC",
-      "No recovery: ⚠️ Lasts 9 of 50 years · needs 1.35 BTC"
+      "Faster growth: ✅ Funds all 50 years · needs 0.69 BTC (assuming $0 cash)",
+      "Normal recovery: ✅ Funds all 50 years · needs 0.89 BTC (assuming $0 cash)",
+      "Half-speed recovery: ✅ Funds all 50 years · needs 1.09 BTC (assuming $0 cash)",
+      "A record crash every four years: ✅ Funds all 50 years · needs 1.15 BTC (assuming $0 cash)",
+      "Slower growth: ✅ Funds all 50 years · needs 1.62 BTC (assuming $0 cash)",
+      "No recovery: ⚠️ Lasts 9 of 50 years · needs 1.89 BTC (assuming $0 cash)"
     ],
     "totalAssets": "$733K",
     "rows": [
@@ -84,12 +84,12 @@
   "A-sav0-yrs40": {
     "verdict": "✅ 50-Year Simulation: PASSED",
     "tests": [
-      "Faster growth: ✅ Funds all 50 years · needs 0.01 BTC",
-      "Normal recovery: ✅ Funds all 50 years · needs 0.01 BTC",
-      "Half-speed recovery: ✅ Funds all 50 years · needs 0.01 BTC",
-      "A record crash every four years: ✅ Funds all 50 years · needs 0.01 BTC",
-      "Slower growth: ✅ Funds all 50 years · needs 0.03 BTC",
-      "No recovery: ✅ Funds all 50 years · needs 0.02 BTC"
+      "Faster growth: ✅ Funds all 50 years · needs 0.01 BTC (assuming $0 cash)",
+      "Normal recovery: ✅ Funds all 50 years · needs 0.01 BTC (assuming $0 cash)",
+      "Half-speed recovery: ✅ Funds all 50 years · needs 0.01 BTC (assuming $0 cash)",
+      "A record crash every four years: ✅ Funds all 50 years · needs 0.02 BTC (assuming $0 cash)",
+      "Slower growth: ✅ Funds all 50 years · needs 0.04 BTC (assuming $0 cash)",
+      "No recovery: ✅ Funds all 50 years · needs 0.03 BTC (assuming $0 cash)"
     ],
     "totalAssets": "$125.57M",
     "rows": [
@@ -148,12 +148,12 @@
   "A-sav1-yrs0": {
     "verdict": "⚠️ 50-Year Simulation: FAILED",
     "tests": [
-      "Faster growth: ⚠️ Lasts 14 of 50 years · needs 1.07 BTC",
-      "Normal recovery: ⚠️ Lasts 7 of 50 years · needs 1.34 BTC",
-      "Half-speed recovery: ⚠️ Lasts 3 of 50 years · needs 1.88 BTC",
-      "A record crash every four years: ⚠️ Lasts 4 of 50 years · needs 2.06 BTC",
-      "Slower growth: ⚠️ Lasts 3 of 50 years · needs 2.43 BTC",
-      "No recovery: ⚠️ Lasts 2 of 50 years · needs 4.06 BTC"
+      "Faster growth: ⚠️ Lasts 14 of 50 years · needs 2.80 BTC (assuming $0 cash)",
+      "Normal recovery: ⚠️ Lasts 7 of 50 years · needs 3.15 BTC (assuming $0 cash)",
+      "Half-speed recovery: ⚠️ Lasts 3 of 50 years · needs 3.83 BTC (assuming $0 cash)",
+      "A record crash every four years: ⚠️ Lasts 4 of 50 years · needs 3.87 BTC (assuming $0 cash)",
+      "Slower growth: ⚠️ Lasts 3 of 50 years · needs 4.40 BTC (assuming $0 cash)",
+      "No recovery: ⚠️ Lasts 2 of 50 years · needs 6.20 BTC (assuming $0 cash)"
     ],
     "totalAssets": "$184K",
     "rows": [
@@ -166,12 +166,12 @@
   "A-sav1-yrs5": {
     "verdict": "✅ 50-Year Simulation: PASSED",
     "tests": [
-      "Faster growth: ✅ Funds all 50 years · needs 0.31 BTC",
-      "Normal recovery: ✅ Funds all 50 years · needs 0.44 BTC",
-      "Half-speed recovery: ✅ Funds all 50 years · needs 0.60 BTC",
-      "A record crash every four years: ✅ Funds all 50 years · needs 0.70 BTC",
-      "Slower growth: ✅ Funds all 50 years · needs 0.99 BTC",
-      "No recovery: ⚠️ Lasts 15 of 50 years · needs 1.35 BTC"
+      "Faster growth: ✅ Funds all 50 years · needs 0.69 BTC (assuming $0 cash)",
+      "Normal recovery: ✅ Funds all 50 years · needs 0.89 BTC (assuming $0 cash)",
+      "Half-speed recovery: ✅ Funds all 50 years · needs 1.09 BTC (assuming $0 cash)",
+      "A record crash every four years: ✅ Funds all 50 years · needs 1.15 BTC (assuming $0 cash)",
+      "Slower growth: ✅ Funds all 50 years · needs 1.62 BTC (assuming $0 cash)",
+      "No recovery: ⚠️ Lasts 15 of 50 years · needs 1.89 BTC (assuming $0 cash)"
     ],
     "totalAssets": "$862K",
     "rows": [
@@ -235,12 +235,12 @@
   "A-sav1-yrs40": {
     "verdict": "✅ 50-Year Simulation: PASSED",
     "tests": [
-      "Faster growth: ✅ Funds all 50 years · needs 0.01 BTC",
-      "Normal recovery: ✅ Funds all 50 years · needs 0.01 BTC",
-      "Half-speed recovery: ✅ Funds all 50 years · needs 0.01 BTC",
-      "A record crash every four years: ✅ Funds all 50 years · needs 0.01 BTC",
-      "Slower growth: ✅ Funds all 50 years · needs 0.03 BTC",
-      "No recovery: ✅ Funds all 50 years · needs 0.02 BTC"
+      "Faster growth: ✅ Funds all 50 years · needs 0.01 BTC (assuming $0 cash)",
+      "Normal recovery: ✅ Funds all 50 years · needs 0.01 BTC (assuming $0 cash)",
+      "Half-speed recovery: ✅ Funds all 50 years · needs 0.01 BTC (assuming $0 cash)",
+      "A record crash every four years: ✅ Funds all 50 years · needs 0.02 BTC (assuming $0 cash)",
+      "Slower growth: ✅ Funds all 50 years · needs 0.04 BTC (assuming $0 cash)",
+      "No recovery: ✅ Funds all 50 years · needs 0.03 BTC (assuming $0 cash)"
     ],
     "totalAssets": "$162.75M",
     "rows": [
@@ -339,12 +339,12 @@
   "B-sav0-yrs0": {
     "verdict": "⚠️ 50-Year Simulation: FAILED",
     "tests": [
-      "Faster growth: ✅ Funds all 50 years · needs 2.80 BTC",
-      "Normal recovery: ⚠️ Lasts 11 of 50 years · needs 3.15 BTC",
-      "Half-speed recovery: ⚠️ Lasts 4 of 50 years · needs 3.83 BTC",
-      "A record crash every four years: ⚠️ Lasts 5 of 50 years · needs 3.87 BTC",
-      "Slower growth: ⚠️ Lasts 3 of 50 years · needs 4.40 BTC",
-      "No recovery: ⚠️ Lasts 2 of 50 years · needs 6.20 BTC"
+      "Faster growth: ✅ Funds all 50 years · needs 2.80 BTC (assuming $0 cash)",
+      "Normal recovery: ⚠️ Lasts 11 of 50 years · needs 3.15 BTC (assuming $0 cash)",
+      "Half-speed recovery: ⚠️ Lasts 4 of 50 years · needs 3.83 BTC (assuming $0 cash)",
+      "A record crash every four years: ⚠️ Lasts 5 of 50 years · needs 3.87 BTC (assuming $0 cash)",
+      "Slower growth: ⚠️ Lasts 3 of 50 years · needs 4.40 BTC (assuming $0 cash)",
+      "No recovery: ⚠️ Lasts 2 of 50 years · needs 6.20 BTC (assuming $0 cash)"
     ],
     "totalAssets": "$251K",
     "rows": [
@@ -358,12 +358,12 @@
   "B-sav0-yrs5": {
     "verdict": "✅ 50-Year Simulation: PASSED",
     "tests": [
-      "Faster growth: ✅ Funds all 50 years · needs 0.69 BTC",
-      "Normal recovery: ✅ Funds all 50 years · needs 0.89 BTC",
-      "Half-speed recovery: ✅ Funds all 50 years · needs 1.09 BTC",
-      "A record crash every four years: ✅ Funds all 50 years · needs 1.15 BTC",
-      "Slower growth: ✅ Funds all 50 years · needs 1.62 BTC",
-      "No recovery: ✅ Funds all 50 years · needs 1.89 BTC"
+      "Faster growth: ✅ Funds all 50 years · needs 0.69 BTC (assuming $0 cash)",
+      "Normal recovery: ✅ Funds all 50 years · needs 0.89 BTC (assuming $0 cash)",
+      "Half-speed recovery: ✅ Funds all 50 years · needs 1.09 BTC (assuming $0 cash)",
+      "A record crash every four years: ✅ Funds all 50 years · needs 1.15 BTC (assuming $0 cash)",
+      "Slower growth: ✅ Funds all 50 years · needs 1.62 BTC (assuming $0 cash)",
+      "No recovery: ✅ Funds all 50 years · needs 1.89 BTC (assuming $0 cash)"
     ],
     "totalAssets": "$1.90M",
     "rows": [
@@ -422,12 +422,12 @@
   "B-sav0-yrs40": {
     "verdict": "✅ 50-Year Simulation: PASSED",
     "tests": [
-      "Faster growth: ✅ Funds all 50 years · needs 0.01 BTC",
-      "Normal recovery: ✅ Funds all 50 years · needs 0.01 BTC",
-      "Half-speed recovery: ✅ Funds all 50 years · needs 0.01 BTC",
-      "A record crash every four years: ✅ Funds all 50 years · needs 0.02 BTC",
-      "Slower growth: ✅ Funds all 50 years · needs 0.04 BTC",
-      "No recovery: ✅ Funds all 50 years · needs 0.03 BTC"
+      "Faster growth: ✅ Funds all 50 years · needs 0.01 BTC (assuming $0 cash)",
+      "Normal recovery: ✅ Funds all 50 years · needs 0.01 BTC (assuming $0 cash)",
+      "Half-speed recovery: ✅ Funds all 50 years · needs 0.01 BTC (assuming $0 cash)",
+      "A record crash every four years: ✅ Funds all 50 years · needs 0.02 BTC (assuming $0 cash)",
+      "Slower growth: ✅ Funds all 50 years · needs 0.04 BTC (assuming $0 cash)",
+      "No recovery: ✅ Funds all 50 years · needs 0.03 BTC (assuming $0 cash)"
     ],
     "totalAssets": "$376.41M",
     "rows": [
@@ -486,12 +486,12 @@
   "B-sav1-yrs0": {
     "verdict": "⚠️ 50-Year Simulation: FAILED",
     "tests": [
-      "Faster growth: ✅ Funds all 50 years · needs 2.80 BTC",
-      "Normal recovery: ⚠️ Lasts 11 of 50 years · needs 3.15 BTC",
-      "Half-speed recovery: ⚠️ Lasts 4 of 50 years · needs 3.83 BTC",
-      "A record crash every four years: ⚠️ Lasts 5 of 50 years · needs 3.87 BTC",
-      "Slower growth: ⚠️ Lasts 3 of 50 years · needs 4.40 BTC",
-      "No recovery: ⚠️ Lasts 2 of 50 years · needs 6.20 BTC"
+      "Faster growth: ✅ Funds all 50 years · needs 2.80 BTC (assuming $0 cash)",
+      "Normal recovery: ⚠️ Lasts 11 of 50 years · needs 3.15 BTC (assuming $0 cash)",
+      "Half-speed recovery: ⚠️ Lasts 4 of 50 years · needs 3.83 BTC (assuming $0 cash)",
+      "A record crash every four years: ⚠️ Lasts 5 of 50 years · needs 3.87 BTC (assuming $0 cash)",
+      "Slower growth: ⚠️ Lasts 3 of 50 years · needs 4.40 BTC (assuming $0 cash)",
+      "No recovery: ⚠️ Lasts 2 of 50 years · needs 6.20 BTC (assuming $0 cash)"
     ],
     "totalAssets": "$251K",
     "rows": [
@@ -505,12 +505,12 @@
   "B-sav1-yrs5": {
     "verdict": "✅ 50-Year Simulation: PASSED",
     "tests": [
-      "Faster growth: ✅ Funds all 50 years · needs 0.69 BTC",
-      "Normal recovery: ✅ Funds all 50 years · needs 0.89 BTC",
-      "Half-speed recovery: ✅ Funds all 50 years · needs 1.09 BTC",
-      "A record crash every four years: ✅ Funds all 50 years · needs 1.15 BTC",
-      "Slower growth: ✅ Funds all 50 years · needs 1.62 BTC",
-      "No recovery: ✅ Funds all 50 years · needs 1.89 BTC"
+      "Faster growth: ✅ Funds all 50 years · needs 0.69 BTC (assuming $0 cash)",
+      "Normal recovery: ✅ Funds all 50 years · needs 0.89 BTC (assuming $0 cash)",
+      "Half-speed recovery: ✅ Funds all 50 years · needs 1.09 BTC (assuming $0 cash)",
+      "A record crash every four years: ✅ Funds all 50 years · needs 1.15 BTC (assuming $0 cash)",
+      "Slower growth: ✅ Funds all 50 years · needs 1.62 BTC (assuming $0 cash)",
+      "No recovery: ✅ Funds all 50 years · needs 1.89 BTC (assuming $0 cash)"
     ],
     "totalAssets": "$2.03M",
     "rows": [
@@ -574,12 +574,12 @@
   "B-sav1-yrs40": {
     "verdict": "✅ 50-Year Simulation: PASSED",
     "tests": [
-      "Faster growth: ✅ Funds all 50 years · needs 0.01 BTC",
-      "Normal recovery: ✅ Funds all 50 years · needs 0.01 BTC",
-      "Half-speed recovery: ✅ Funds all 50 years · needs 0.01 BTC",
-      "A record crash every four years: ✅ Funds all 50 years · needs 0.02 BTC",
-      "Slower growth: ✅ Funds all 50 years · needs 0.04 BTC",
-      "No recovery: ✅ Funds all 50 years · needs 0.03 BTC"
+      "Faster growth: ✅ Funds all 50 years · needs 0.01 BTC (assuming $0 cash)",
+      "Normal recovery: ✅ Funds all 50 years · needs 0.01 BTC (assuming $0 cash)",
+      "Half-speed recovery: ✅ Funds all 50 years · needs 0.01 BTC (assuming $0 cash)",
+      "A record crash every four years: ✅ Funds all 50 years · needs 0.02 BTC (assuming $0 cash)",
+      "Slower growth: ✅ Funds all 50 years · needs 0.04 BTC (assuming $0 cash)",
+      "No recovery: ✅ Funds all 50 years · needs 0.03 BTC (assuming $0 cash)"
     ],
     "totalAssets": "$413.59M",
     "rows": [
@@ -678,12 +678,12 @@
   "C-sav0-yrs0": {
     "verdict": "✅ 50-Year Simulation: PASSED",
     "tests": [
-      "Faster growth: ✅ Funds all 50 years · needs 0.40 BTC",
-      "Normal recovery: ✅ Funds all 50 years · needs 0.44 BTC",
-      "Half-speed recovery: ✅ Funds all 50 years · needs 0.45 BTC",
-      "A record crash every four years: ⚠️ Lasts 13 of 50 years · needs 0.64 BTC",
-      "Slower growth: ⚠️ Lasts 12 of 50 years · needs 0.71 BTC",
-      "No recovery: ⚠️ Lasts 7 of 50 years · needs 1.26 BTC"
+      "Faster growth: ✅ Funds all 50 years · needs 1.87 BTC (assuming $0 cash)",
+      "Normal recovery: ✅ Funds all 50 years · needs 2.10 BTC (assuming $0 cash)",
+      "Half-speed recovery: ✅ Funds all 50 years · needs 2.56 BTC (assuming $0 cash)",
+      "A record crash every four years: ⚠️ Lasts 13 of 50 years · needs 2.58 BTC (assuming $0 cash)",
+      "Slower growth: ⚠️ Lasts 12 of 50 years · needs 2.94 BTC (assuming $0 cash)",
+      "No recovery: ⚠️ Lasts 7 of 50 years · needs 4.13 BTC (assuming $0 cash)"
     ],
     "totalAssets": "$242K",
     "rows": [
@@ -742,12 +742,12 @@
   "C-sav0-yrs5": {
     "verdict": "✅ 50-Year Simulation: PASSED",
     "tests": [
-      "Faster growth: ✅ Funds all 50 years · needs 0.16 BTC",
-      "Normal recovery: ✅ Funds all 50 years · needs 0.17 BTC",
-      "Half-speed recovery: ✅ Funds all 50 years · needs 0.18 BTC",
-      "A record crash every four years: ✅ Funds all 50 years · needs 0.25 BTC",
-      "Slower growth: ✅ Funds all 50 years · needs 0.33 BTC",
-      "No recovery: ✅ Funds all 50 years · needs 0.49 BTC"
+      "Faster growth: ✅ Funds all 50 years · needs 0.46 BTC (assuming $0 cash)",
+      "Normal recovery: ✅ Funds all 50 years · needs 0.59 BTC (assuming $0 cash)",
+      "Half-speed recovery: ✅ Funds all 50 years · needs 0.73 BTC (assuming $0 cash)",
+      "A record crash every four years: ✅ Funds all 50 years · needs 0.77 BTC (assuming $0 cash)",
+      "Slower growth: ✅ Funds all 50 years · needs 1.08 BTC (assuming $0 cash)",
+      "No recovery: ✅ Funds all 50 years · needs 1.26 BTC (assuming $0 cash)"
     ],
     "totalAssets": "$516K",
     "rows": [
@@ -806,12 +806,12 @@
   "C-sav0-yrs40": {
     "verdict": "✅ 50-Year Simulation: PASSED",
     "tests": [
-      "Faster growth: ✅ Funds all 50 years · needs 0.01 BTC",
-      "Normal recovery: ✅ Funds all 50 years · needs 0.01 BTC",
-      "Half-speed recovery: ✅ Funds all 50 years · needs 0.01 BTC",
-      "A record crash every four years: ✅ Funds all 50 years · needs 0.01 BTC",
-      "Slower growth: ✅ Funds all 50 years · needs 0.02 BTC",
-      "No recovery: ✅ Funds all 50 years · needs 0.01 BTC"
+      "Faster growth: ✅ Funds all 50 years · needs 0.01 BTC (assuming $0 cash)",
+      "Normal recovery: ✅ Funds all 50 years · needs 0.01 BTC (assuming $0 cash)",
+      "Half-speed recovery: ✅ Funds all 50 years · needs 0.01 BTC (assuming $0 cash)",
+      "A record crash every four years: ✅ Funds all 50 years · needs 0.01 BTC (assuming $0 cash)",
+      "Slower growth: ✅ Funds all 50 years · needs 0.03 BTC (assuming $0 cash)",
+      "No recovery: ✅ Funds all 50 years · needs 0.02 BTC (assuming $0 cash)"
     ],
     "totalAssets": "$62.93M",
     "rows": [
@@ -870,12 +870,12 @@
   "C-sav1-yrs0": {
     "verdict": "✅ 50-Year Simulation: PASSED",
     "tests": [
-      "Faster growth: ✅ Funds all 50 years · needs 0.40 BTC",
-      "Normal recovery: ✅ Funds all 50 years · needs 0.44 BTC",
-      "Half-speed recovery: ✅ Funds all 50 years · needs 0.45 BTC",
-      "A record crash every four years: ⚠️ Lasts 13 of 50 years · needs 0.64 BTC",
-      "Slower growth: ⚠️ Lasts 12 of 50 years · needs 0.71 BTC",
-      "No recovery: ⚠️ Lasts 7 of 50 years · needs 1.26 BTC"
+      "Faster growth: ✅ Funds all 50 years · needs 1.87 BTC (assuming $0 cash)",
+      "Normal recovery: ✅ Funds all 50 years · needs 2.10 BTC (assuming $0 cash)",
+      "Half-speed recovery: ✅ Funds all 50 years · needs 2.56 BTC (assuming $0 cash)",
+      "A record crash every four years: ⚠️ Lasts 13 of 50 years · needs 2.58 BTC (assuming $0 cash)",
+      "Slower growth: ⚠️ Lasts 12 of 50 years · needs 2.94 BTC (assuming $0 cash)",
+      "No recovery: ⚠️ Lasts 7 of 50 years · needs 4.13 BTC (assuming $0 cash)"
     ],
     "totalAssets": "$242K",
     "rows": [
@@ -934,12 +934,12 @@
   "C-sav1-yrs5": {
     "verdict": "✅ 50-Year Simulation: PASSED",
     "tests": [
-      "Faster growth: ✅ Funds all 50 years · needs 0.16 BTC",
-      "Normal recovery: ✅ Funds all 50 years · needs 0.17 BTC",
-      "Half-speed recovery: ✅ Funds all 50 years · needs 0.18 BTC",
-      "A record crash every four years: ✅ Funds all 50 years · needs 0.25 BTC",
-      "Slower growth: ✅ Funds all 50 years · needs 0.33 BTC",
-      "No recovery: ✅ Funds all 50 years · needs 0.49 BTC"
+      "Faster growth: ✅ Funds all 50 years · needs 0.46 BTC (assuming $0 cash)",
+      "Normal recovery: ✅ Funds all 50 years · needs 0.59 BTC (assuming $0 cash)",
+      "Half-speed recovery: ✅ Funds all 50 years · needs 0.73 BTC (assuming $0 cash)",
+      "A record crash every four years: ✅ Funds all 50 years · needs 0.77 BTC (assuming $0 cash)",
+      "Slower growth: ✅ Funds all 50 years · needs 1.08 BTC (assuming $0 cash)",
+      "No recovery: ✅ Funds all 50 years · needs 1.26 BTC (assuming $0 cash)"
     ],
     "totalAssets": "$646K",
     "rows": [
@@ -1003,12 +1003,12 @@
   "C-sav1-yrs40": {
     "verdict": "✅ 50-Year Simulation: PASSED",
     "tests": [
-      "Faster growth: ✅ Funds all 50 years · needs 0.01 BTC",
-      "Normal recovery: ✅ Funds all 50 years · needs 0.01 BTC",
-      "Half-speed recovery: ✅ Funds all 50 years · needs 0.01 BTC",
-      "A record crash every four years: ✅ Funds all 50 years · needs 0.01 BTC",
-      "Slower growth: ✅ Funds all 50 years · needs 0.02 BTC",
-      "No recovery: ✅ Funds all 50 years · needs 0.01 BTC"
+      "Faster growth: ✅ Funds all 50 years · needs 0.01 BTC (assuming $0 cash)",
+      "Normal recovery: ✅ Funds all 50 years · needs 0.01 BTC (assuming $0 cash)",
+      "Half-speed recovery: ✅ Funds all 50 years · needs 0.01 BTC (assuming $0 cash)",
+      "A record crash every four years: ✅ Funds all 50 years · needs 0.01 BTC (assuming $0 cash)",
+      "Slower growth: ✅ Funds all 50 years · needs 0.03 BTC (assuming $0 cash)",
+      "No recovery: ✅ Funds all 50 years · needs 0.02 BTC (assuming $0 cash)"
     ],
     "totalAssets": "$100.12M",
     "rows": [
@@ -1107,12 +1107,12 @@
   "cash-only-short": {
     "verdict": "⚠️ 50-Year Simulation: FAILED",
     "tests": [
-      "Faster growth: ⚠️ Lasts 8 of 50 years · needs 0.50 BTC",
-      "Normal recovery: ⚠️ Lasts 8 of 50 years · needs 0.46 BTC",
-      "Half-speed recovery: ⚠️ Lasts 8 of 50 years · needs 0.33 BTC",
-      "A record crash every four years: ⚠️ Lasts 8 of 50 years · needs 0.52 BTC",
-      "Slower growth: ⚠️ Lasts 8 of 50 years · needs 0.60 BTC",
-      "No recovery: ⚠️ Lasts 8 of 50 years · needs 0.98 BTC"
+      "Faster growth: ⚠️ Lasts 8 of 50 years · needs 2.80 BTC (assuming $0 cash)",
+      "Normal recovery: ⚠️ Lasts 8 of 50 years · needs 3.15 BTC (assuming $0 cash)",
+      "Half-speed recovery: ⚠️ Lasts 8 of 50 years · needs 3.83 BTC (assuming $0 cash)",
+      "A record crash every four years: ⚠️ Lasts 8 of 50 years · needs 3.87 BTC (assuming $0 cash)",
+      "Slower growth: ⚠️ Lasts 8 of 50 years · needs 4.40 BTC (assuming $0 cash)",
+      "No recovery: ⚠️ Lasts 8 of 50 years · needs 6.20 BTC (assuming $0 cash)"
     ],
     "totalAssets": "$500K",
     "rows": [
@@ -1130,12 +1130,12 @@
   "cash-only-long": {
     "verdict": "✅ 50-Year Simulation: PASSED",
     "tests": [
-      "Faster growth: ✅ Funds all 50 years · needs 0.00 BTC",
-      "Normal recovery: ✅ Funds all 50 years · needs 0.00 BTC",
-      "Half-speed recovery: ✅ Funds all 50 years · needs 0.00 BTC",
-      "A record crash every four years: ✅ Funds all 50 years · needs 0.00 BTC",
-      "Slower growth: ✅ Funds all 50 years · needs 0.00 BTC",
-      "No recovery: ✅ Funds all 50 years · needs 0.00 BTC"
+      "Faster growth: ✅ Funds all 50 years · needs 2.80 BTC (assuming $0 cash)",
+      "Normal recovery: ✅ Funds all 50 years · needs 3.15 BTC (assuming $0 cash)",
+      "Half-speed recovery: ✅ Funds all 50 years · needs 3.83 BTC (assuming $0 cash)",
+      "A record crash every four years: ✅ Funds all 50 years · needs 3.87 BTC (assuming $0 cash)",
+      "Slower growth: ✅ Funds all 50 years · needs 4.40 BTC (assuming $0 cash)",
+      "No recovery: ✅ Funds all 50 years · needs 6.20 BTC (assuming $0 cash)"
     ],
     "totalAssets": "$5.00M",
     "rows": [

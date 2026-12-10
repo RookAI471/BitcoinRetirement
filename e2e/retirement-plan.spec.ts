@@ -33,7 +33,7 @@ test.describe('retirement plan (stress tests)', () => {
 
     await page.getByRole('radio', { name: /No recovery/ }).check();
     await expect(page.getByText(/50-Year Simulation: FAILED/)).toBeVisible();
-    await expect(page.getByTestId('test-neverRecovers')).toContainText(/Lasts \d+ of 50 years · needs \d+\.\d\d BTC/);
+    await expect(page.getByTestId('test-neverRecovers')).toContainText(/Lasts \d+ of 50 years · needs \d+\.\d\d BTC \(assuming \$0 cash\)/);
     await expect(withdrawalRows(page).nth(2).locator('td').nth(3)).toHaveText(usd(fairValue(retirementYear(2)) * 0.27));
 
     await page.getByRole('radio', { name: /Normal recovery/ }).check();

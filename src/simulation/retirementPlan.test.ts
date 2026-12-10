@@ -261,6 +261,12 @@ describe('choosing a test', () => {
     expect(plan.scenarios).toEqual(buildRetirementPlan(inputs, now, 50000).scenarios);
   });
 
+  it('the BTC needed assumes no cash, whatever the plan holds', () => {
+    const needs = (cashAmount: number) =>
+      buildRetirementPlan({ ...inputs, cashAmount }, new Date(2026, 11, 10), 50000).scenarios.map(s => s.bitcoinNeeded);
+    expect(needs(200000)).toEqual(needs(0));
+  });
+
   it('the historical what-if uses the chosen test', () => {
     const mild = firstPassingYear(1, 0, 60000, 2012, 2070, 'fasterGrowth') as number;
     expect(firstPassingYear(1, 0, 60000, 2012, 2070, 'neverRecovers')).toBeGreaterThan(mild);

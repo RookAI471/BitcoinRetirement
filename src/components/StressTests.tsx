@@ -68,7 +68,7 @@ const StressTests: React.FC<StressTestsProps> = ({ plan, onSelect, odds, onOddsC
                         ? `✅ Funds all ${RETIREMENT_YEARS} years`
                         : `⚠️ Lasts ${result.fullyFundedYears} of ${RETIREMENT_YEARS} years`}
                     </span>
-                    {bitcoinNeeded !== null && <> · needs {(Math.ceil(bitcoinNeeded * 100) / 100).toFixed(2)} BTC</>}
+                    {bitcoinNeeded !== null && <> · needs {(Math.ceil(bitcoinNeeded * 100) / 100).toFixed(2)} BTC (assuming $0 cash)</>}
                   </span>
                 </span>
               </label>

@@ -88,7 +88,7 @@ export interface RetirementPlan {
 export interface ScenarioResult {
   path: PricePathId;
   result: RetirementSimulation;
-  /** Smallest BTC holding at retirement (with the same cash) that funds every year, or null if above the search limit. */
+  /** Smallest BTC holding at retirement that funds every year with no cash, or null if above the search limit. */
   bitcoinNeeded: number | null;
 }
 
@@ -266,7 +266,7 @@ export const buildRetirementPlan = (inputs: PlanInputs, now: Date, livePrice: nu
   const scenarios = PRICE_PATHS.map(id => ({
     path: id,
     result: simulateRetirement({ ...shared, bitcoin: bitcoinAtRetirement, path: id }),
-    bitcoinNeeded: bitcoinNeededToPass({ ...shared, path: id })
+    bitcoinNeeded: bitcoinNeededToPass({ ...shared, cash: 0, path: id })
   }));
 
   return {
