@@ -5,7 +5,7 @@ A retirement planning tool built on Bitcoin's Power Law. Enter your Bitcoin, cas
 ## Features
 
 ### Power Law chart
-- **Price history** from 2012 to today with the Power Law fair value, lines at ±1, ±2 and ±3 standard deviations
+- **Price history** from 2012 to today with the Power Law fair value, labelled lines at ±1, ±2 and ±3 standard deviations
 - **Live quote** from Coinbase, with the data source and age shown next to the price
 - **Projection** far enough ahead to cover your whole retirement, with your chosen stress test drawn on the chart
 

@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import { CartesianGrid, Legend, Line, LineChart, ReferenceDot, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { BitcoinPowerLaw } from '../models/PowerLaw';
 import { monthLabel, retirementYearStart, withdrawalPrice } from '../models/PricePath';
 import { RETIREMENT_YEARS, RetirementPlan } from '../simulation/retirementPlan';
@@ -15,12 +15,12 @@ const DAY_MS = 86400000;
 
 /** Standard-deviation lines, top to bottom, fading with distance from the trend. */
 const SIGMA_BANDS = [
-  { key: 'plus3', sigmas: 3, name: '+3σ (8×)', color: '#ff5722', opacity: 0.7, dash: '2 5' },
-  { key: 'plus2', sigmas: 2, name: '+2σ (4×)', color: '#ff5722', opacity: 0.85, dash: '5 4' },
-  { key: 'plus1', sigmas: 1, name: '+1σ (2×)', color: '#ff5722', opacity: 1, dash: '7 3' },
-  { key: 'minus1', sigmas: -1, name: '−1σ (0.5×)', color: '#4caf50', opacity: 1, dash: '7 3' },
-  { key: 'minus2', sigmas: -2, name: '−2σ (0.25×)', color: '#4caf50', opacity: 0.85, dash: '5 4' },
-  { key: 'minus3', sigmas: -3, name: '−3σ (0.13×)', color: '#4caf50', opacity: 0.7, dash: '2 5' }
+  { key: 'plus3', sigmas: 3, name: '+3σ', color: '#ff5722', opacity: 0.7, dash: '2 5' },
+  { key: 'plus2', sigmas: 2, name: '+2σ', color: '#ff5722', opacity: 0.85, dash: '5 4' },
+  { key: 'plus1', sigmas: 1, name: '+1σ', color: '#ff5722', opacity: 1, dash: '7 3' },
+  { key: 'minus1', sigmas: -1, name: '−1σ', color: '#4caf50', opacity: 1, dash: '7 3' },
+  { key: 'minus2', sigmas: -2, name: '−2σ', color: '#4caf50', opacity: 0.85, dash: '5 4' },
+  { key: 'minus3', sigmas: -3, name: '−3σ', color: '#4caf50', opacity: 0.7, dash: '2 5' }
 ] as const;
 
 interface PriceChartProps {
@@ -72,29 +72,42 @@ const formatTooltipDate = (timestamp: number): string =>
 
 const formatSigmas = (sigmas: number): string => `${sigmas < 0 ? '−' : '+'}${Math.abs(sigmas).toFixed(1)}σ`;
 
+/** The two lines either side of `price`, e.g. "Between −2σ ($40K) and −1σ ($80K)". */
+export const nearestBands = (price: number, date: Date): string => {
+  const lines = [...SIGMA_BANDS.map(({ name, sigmas }) => ({ name: name as string, sigmas: sigmas as number })), { name: 'trend', sigmas: 0 }]
+    .sort((a, b) => a.sigmas - b.sigmas)
+    .map(line => ({ ...line, price: BitcoinPowerLaw.calculateBand(date, line.sigmas) }));
+  const text = (line: { name: string; price: number }) => `${line.name} (${formatPrice(line.price)})`;
+  const above = lines.findIndex(line => line.price > price);
+  if (above === 0) return `Below ${text(lines[0])}`;
+  if (above === -1) return `Above ${text(lines[lines.length - 1])}`;
+  return `Between ${text(lines[above - 1])} and ${text(lines[above])}`;
+};
+
+const formatPosition = (price: number, date: Date): string =>
+  `${BitcoinPowerLaw.getPriceToFairValueRatio(price, date).toFixed(2)}× (${formatSigmas(BitcoinPowerLaw.sigmasFromFairValue(price, date))})`;
+
 const CustomTooltip = ({ active, payload, label }: any) => {
-  if (!active || !payload || payload.length === 0) return null;
-  const valueOf = (key: string) => payload.find((entry: any) => entry.dataKey === key)?.value ?? null;
-  const actual = valueOf('actualPrice');
-  const fair = valueOf('powerLawPrice');
+  const point: ChartDataPoint | undefined = active ? payload?.[0]?.payload : undefined;
+  if (!point) return null;
+  const { actualPrice, withdrawalPlanPrice } = point;
+  const date = new Date(label);
 
   return (
     <div className="chart-tooltip">
-      <p className="tooltip-label">{`Date: ${formatTooltipDate(label)}`}</p>
-      {payload
-        .filter((entry: any) => entry.value !== null && entry.value !== undefined)
-        .map((entry: any, index: number) => (
-          <p key={index} style={{ color: entry.color }}>{`${entry.name}: ${formatPrice(entry.value)}`}</p>
-        ))}
-      {actual !== null && fair && (
+      <p className="tooltip-label">{formatTooltipDate(label)}</p>
+      {actualPrice !== null && <p style={{ color: '#f7931a' }}>{`Bitcoin price: ${formatPrice(actualPrice)}`}</p>}
+      <p style={{ color: '#2196f3' }}>{`Trend: ${formatPrice(point.powerLawPrice)}`}</p>
+      {actualPrice !== null && (
         <>
-          <p className="tooltip-ratio">{`Fair Value Ratio: ${(actual / fair).toFixed(2)}x`}</p>
-          <p className="tooltip-ratio">{`Distance from fair value: ${formatSigmas(BitcoinPowerLaw.sigmasFromFairValue(actual, new Date(label)))}`}</p>
+          <p className="tooltip-ratio">{`Position: ${formatPosition(actualPrice, date)}`}</p>
+          <p className="tooltip-ratio">{nearestBands(actualPrice, date)}</p>
         </>
       )}
-      {actual === null && (payload[0]?.payload?.missingHistory
-        ? <p className="tooltip-future">No price data for this period</p>
-        : <p className="tooltip-future">📈 Future Projection</p>)}
+      {actualPrice === null && withdrawalPlanPrice != null && (
+        <p style={{ color: '#9c27b0' }}>{`Stress test: ${formatPrice(withdrawalPlanPrice)}`}</p>
+      )}
+      {point.missingHistory && <p className="tooltip-future">No price data for this period</p>}
     </div>
   );
 };
@@ -102,7 +115,6 @@ const CustomTooltip = ({ active, payload, label }: any) => {
 const PriceChart: React.FC<PriceChartProps> = ({ history, quote, historyComplete, historyGapAfter = null, refreshing, plan }) => {
   const now = new Date();
   const fairValue = BitcoinPowerLaw.calculateFairValue(now);
-  const sigmas = BitcoinPowerLaw.sigmasFromFairValue(quote.price, now);
   const priceRatio = quote.price / fairValue;
 
   // Default view projects 10 years; the full retirement is one click away (a decades-long
@@ -133,6 +145,8 @@ const PriceChart: React.FC<PriceChartProps> = ({ history, quote, historyComplete
 
   const horizonEndYear = chartData.length > 0 ? new Date(chartData[chartData.length - 1].timestamp).getFullYear() : null;
 
+  const lastPoint = chartData[chartData.length - 1];
+
   const chartDataWithPlan = useMemo(
     () => chartData.map(point => ({ ...point, withdrawalPlanPrice: plan ? planPriceFor(point.timestamp, plan) : null })),
     [chartData, plan]
@@ -146,28 +160,16 @@ const PriceChart: React.FC<PriceChartProps> = ({ history, quote, historyComplete
         {refreshing && <span className="refresh-indicator" role="status">Refreshing price data…</span>}
         <div className="current-stats">
           <div className="stat">
-            <span className="stat-label">Current Price:</span>
+            <span className="stat-label">Price:</span>
             <span className="stat-value">{formatPrice(quote.price)}</span>
           </div>
           <div className="stat">
-            <span className="stat-label">Published 2026 Power Law:</span>
+            <span className="stat-label">Trend:</span>
             <span className="stat-value">{formatPrice(fairValue)}</span>
           </div>
-          {SIGMA_BANDS.map(({ key, sigmas: band, name }) => (
-            <div className="stat" key={key}>
-              <span className="stat-label">{name}:</span>
-              <span className="stat-value">{formatPrice(BitcoinPowerLaw.calculateBand(now, band))}</span>
-            </div>
-          ))}
           <div className="stat">
-            <span className="stat-label">Fair Value Ratio:</span>
-            <span className={`stat-value ${priceRatio > 1 ? 'above-fair' : 'below-fair'}`}>
-              {priceRatio.toFixed(2)}x {priceRatio > 1 ? '(Above)' : '(Below)'}
-            </span>
-          </div>
-          <div className="stat">
-            <span className="stat-label">Distance from Fair Value:</span>
-            <span className={`stat-value ${sigmas > 0 ? 'above-fair' : 'below-fair'}`}>{formatSigmas(sigmas)}</span>
+            <span className="stat-label">Position:</span>
+            <span className={`stat-value ${priceRatio > 1 ? 'above-fair' : 'below-fair'}`}>{formatPosition(quote.price, now)}</span>
           </div>
         </div>
       </div>
@@ -181,7 +183,7 @@ const PriceChart: React.FC<PriceChartProps> = ({ history, quote, historyComplete
       )}
       <div className="chart-wrapper" data-testid="price-chart" data-horizon-end={horizonEndYear ?? undefined}>
         <ResponsiveContainer width="100%" height={700}>
-          <LineChart data={chartDataWithPlan} margin={{ top: 20, right: 30, left: 60, bottom: 40 }}>
+          <LineChart data={chartDataWithPlan} margin={{ top: 20, right: 40, left: 5, bottom: 40 }}>
             <CartesianGrid strokeDasharray="3 3" />
             <XAxis
               dataKey="timestamp"
@@ -197,13 +199,16 @@ const PriceChart: React.FC<PriceChartProps> = ({ history, quote, historyComplete
             <YAxis scale="log" domain={['dataMin', 'dataMax']} tickFormatter={formatPrice} tick={{ fontSize: 12 }} width={60} />
             <Tooltip content={<CustomTooltip />} />
             <Legend />
-            <Line type="monotone" dataKey="actualPrice" stroke="#f7931a" strokeWidth={2} dot={false} connectNulls={false} name="Actual Bitcoin Price" />
-            <Line type="monotone" dataKey="powerLawPrice" stroke="#2196f3" strokeWidth={2} dot={false} strokeDasharray="5 5" name="Published Santostasi/Perrenod 2026" />
+            <Line type="monotone" dataKey="actualPrice" stroke="#f7931a" strokeWidth={2} dot={false} connectNulls={false} name="Bitcoin price" />
+            <Line type="monotone" dataKey="powerLawPrice" stroke="#2196f3" strokeWidth={2} dot={false} strokeDasharray="5 5" name="Trend" />
             {SIGMA_BANDS.map(({ key, name, color, opacity, dash }) => (
-              <Line key={key} type="monotone" dataKey={key} stroke={color} strokeOpacity={opacity} strokeWidth={1.5} dot={false} strokeDasharray={dash} name={name} />
+              <Line key={key} type="monotone" dataKey={key} stroke={color} strokeOpacity={opacity} strokeWidth={1.5} dot={false} strokeDasharray={dash} name={name} legendType="none" activeDot={false} />
+            ))}
+            {lastPoint && SIGMA_BANDS.map(({ key, name, color }) => (
+              <ReferenceDot key={`${key}-label`} x={lastPoint.timestamp} y={lastPoint[key]} r={0} ifOverflow="visible" label={{ value: name, position: 'right', fill: color, fontSize: 12 }} />
             ))}
             {plan && (
-              <Line type="monotone" dataKey="withdrawalPlanPrice" stroke="#9c27b0" strokeWidth={2} dot={false} connectNulls={false} name="Selected stress test" />
+              <Line type="monotone" dataKey="withdrawalPlanPrice" stroke="#9c27b0" strokeWidth={2} dot={false} connectNulls={false} name="Stress test" />
             )}
           </LineChart>
         </ResponsiveContainer>
