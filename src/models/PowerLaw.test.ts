@@ -55,31 +55,13 @@ describe('BitcoinPowerLaw', () => {
     });
   });
   
-  describe('calculateFloorPrice', () => {
-    it('should return 42% of fair value', () => {
-      const fairValue = BitcoinPowerLaw.calculateFairValue(testDate2024);
-      const floorPrice = BitcoinPowerLaw.calculateFloorPrice(testDate2024);
-      expect(floorPrice).toBeCloseTo(fairValue * 0.42, 2);
-    });
-    
-    it('should always be less than fair value', () => {
-      const fairValue = BitcoinPowerLaw.calculateFairValue(testDate2024);
-      const floorPrice = BitcoinPowerLaw.calculateFloorPrice(testDate2024);
-      expect(floorPrice).toBeLessThan(fairValue);
-    });
-  });
-  
-  describe('calculateUpperBound', () => {
-    it('should return 2x fair value', () => {
-      const fairValue = BitcoinPowerLaw.calculateFairValue(testDate2024);
-      const upperBound = BitcoinPowerLaw.calculateUpperBound(testDate2024);
-      expect(upperBound).toBeCloseTo(fairValue * 2.0, 2);
-    });
-    
-    it('should always be greater than fair value', () => {
-      const fairValue = BitcoinPowerLaw.calculateFairValue(testDate2024);
-      const upperBound = BitcoinPowerLaw.calculateUpperBound(testDate2024);
-      expect(upperBound).toBeGreaterThan(fairValue);
+  describe('bands', () => {
+    const date = new Date('2026-12-10');
+    const fair = BitcoinPowerLaw.calculateFairValue(date);
+
+    it.each([[-3, 0.126], [-2, 0.251], [-1, 0.501], [0, 1], [1, 1.995], [2, 3.981], [3, 7.943]])('%i sigma is %f x fair value', (sigmas, ratio) => {
+      expect(BitcoinPowerLaw.calculateBand(date, sigmas) / fair).toBeCloseTo(ratio, 3);
+      expect(BitcoinPowerLaw.sigmasFromFairValue(BitcoinPowerLaw.calculateBand(date, sigmas), date)).toBeCloseTo(sigmas, 10);
     });
   });
   
@@ -160,18 +142,6 @@ describe('BitcoinPowerLaw', () => {
       const price = BitcoinPowerLaw.calculateFairValue(futureDate);
       expect(price).toBeGreaterThan(0);
       expect(price).toBeGreaterThan(1000000); // Should be very large
-    });
-    
-    it('should maintain consistent relationships between bounds', () => {
-      const testDate = new Date('2024-06-01');
-      const floorPrice = BitcoinPowerLaw.calculateFloorPrice(testDate);
-      const fairValue = BitcoinPowerLaw.calculateFairValue(testDate);
-      const upperBound = BitcoinPowerLaw.calculateUpperBound(testDate);
-      
-      expect(floorPrice).toBeLessThan(fairValue);
-      expect(fairValue).toBeLessThan(upperBound);
-      expect(upperBound).toBe(fairValue * 2);
-      expect(floorPrice).toBeCloseTo(fairValue * 0.42, 2);
     });
   });
 });

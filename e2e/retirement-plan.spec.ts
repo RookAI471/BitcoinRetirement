@@ -79,6 +79,32 @@ test.describe('retirement plan (stress tests)', () => {
     }
   });
 
+  test('σ lines are labelled on the chart, and the header and legend stay short', async ({ page }) => {
+    await expect(page.locator('.current-stats .stat')).toHaveCount(3);
+    const distance = Math.log10(LIVE_PRICE / fairValue(new Date('2026-10-24T12:00:00Z'))) / 0.3;
+    await expect(page.locator('.current-stats')).toContainText(`−${Math.abs(distance).toFixed(1)}σ`);
+    const chart = page.locator('.chart-wrapper');
+    for (const line of ['+3σ', '+2σ', '+1σ', '−1σ', '−2σ', '−3σ']) {
+      await expect(chart.locator('svg text', { hasText: line })).toHaveCount(1);
+    }
+    await expect(page.locator('.recharts-legend-item')).toHaveCount(3);
+    await expect(page.locator('.chart-container')).not.toContainText(/0\.42/);
+  });
+
+  test('chart tooltip fits on a phone screen', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 1300 });
+    const chart = page.locator('.chart-wrapper');
+    await chart.scrollIntoViewIfNeeded();
+    const box = (await chart.boundingBox())!;
+    for (const across of [0.35, 0.6, 0.8]) {
+      await page.mouse.move(box.x + box.width * across, box.y + 200);
+      await expect.poll(async () => {
+        const tip = await page.locator('.chart-tooltip').boundingBox();
+        return tip !== null && tip.x >= 0 && tip.x + tip.width <= 390;
+      }).toBe(true);
+    }
+  });
+
   test('cash-only portfolio gets a verdict', async ({ page }) => {
     await setInputs(page, { bitcoin: '0', cash: '190000', withdrawal: '60000', years: '0' });
     await expect(page.getByText(/30-Year Simulation: FAILED/)).toBeVisible();

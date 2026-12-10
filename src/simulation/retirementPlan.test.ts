@@ -195,12 +195,12 @@ describe('verdict does not depend on the market price at retirement', () => {
   const fairToday = BitcoinPowerLaw.calculateFairValue(now);
 
   it.each([
-    ['at the floor', 0.42],
+    ['at the lower band', 0.5],
     ['at fair value', 1],
     ['at a cycle top (2x)', 2],
     ['in a 2013-style bubble (11x)', 11]
   ])('same withdrawals and verdict when the live price is %s', (_label, ratio) => {
-    const baseline = buildRetirementPlan(inputs, now, fairToday * 0.42);
+    const baseline = buildRetirementPlan(inputs, now, fairToday * 0.5);
     const plan = buildRetirementPlan(inputs, now, fairToday * ratio);
     expect(plan.result).toEqual(baseline.result);
     expect(plan.scenarios).toEqual(baseline.scenarios);

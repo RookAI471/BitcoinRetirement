@@ -5,6 +5,8 @@ const BITCOIN_GENESIS_TIMESTAMP = 1231006505000; // milliseconds
 // Formula: log10 P(t) = -16.509 + 5.690 log10(t)
 const POWER_LAW_INTERCEPT = -16.509;
 const POWER_LAW_EXPONENT = 5.690;
+/** Typical distance of the price from the curve (Santostasi & Perrenod): 0.30 in log10, about a factor of two. */
+const SIGMA_LOG10 = 0.30;
 
 export class BitcoinPowerLaw {
   static readonly EXPONENT = POWER_LAW_EXPONENT;
@@ -23,23 +25,16 @@ export class BitcoinPowerLaw {
   }
 
   /**
-   * Calculate the power law floor price (support level)
-   * Formula: Floor = Fair Value × 0.42
+   * Price `sigmas` standard deviations from fair value, e.g. -1 for about half of it.
+   * Santostasi uses -1 sigma as an area of interest (not a hard floor) and a full year below -3 sigma as a failure of the law.
    */
-  static calculateFloorPrice(date: Date): number {
-    const fairValue = this.calculateFairValue(date);
-    return fairValue * 0.42;
+  static calculateBand(date: Date, sigmas: number): number {
+    return this.calculateFairValue(date) * Math.pow(10, SIGMA_LOG10 * sigmas);
   }
 
-  /**
-   * Calculate the power law upper bound (resistance level)
-   * Based on Giovanni Santostasi's research showing cycle tops around 2x fair value
-   * This is a simpler, more established approach than exponential decay models
-   */
-  static calculateUpperBound(date: Date): number {
-    const fairValue = this.calculateFairValue(date);
-    // Giovanni's research shows cycle tops typically occur around 2x fair value
-    return fairValue * 2.0;
+  /** How many standard deviations `price` is from fair value on `date`. */
+  static sigmasFromFairValue(price: number, date: Date): number {
+    return Math.log10(price / this.calculateFairValue(date)) / SIGMA_LOG10;
   }
 
   /**

@@ -1,4 +1,4 @@
-import { historyPoints } from './PriceChart';
+import { historyPoints, nearestBands } from './PriceChart';
 
 const day = (iso: string) => Date.parse(`${iso}T00:00:00.000Z`);
 const obs = (...dates: string[]) => dates.map(d => ({ date: d, price: 50000, timestamp: day(d) }));
@@ -20,4 +20,15 @@ describe('chart history points', () => {
     expect(historyPoints(history).map(p => p.actualPrice)).toEqual([50000, 50000, 50000]);
     expect(historyPoints(history, day('2026-09-30')).map(p => p.actualPrice)).toEqual([50000, 50000, null, 50000]);
   });
+});
+
+describe('nearest bands', () => {
+  const date = new Date('2026-12-10T12:00:00Z');
+
+  it.each([
+    [48000, /^Between −2σ \(\$40K\) and −1σ \(\$80K\)$/],
+    [120000, /^Between −1σ .* and trend /],
+    [10000, /^Below −3σ /],
+    [5000000, /^Above \+3σ /]
+  ])('%d', (price, expected) => expect(nearestBands(price, date)).toMatch(expected));
 });
