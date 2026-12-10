@@ -96,7 +96,7 @@ const StressTests: React.FC<StressTestsProps> = ({ plan, onSelect, odds, onOddsC
             Odds must be zero or more and add up to 100%. They now add up to {Math.round(total * 100) / 100}%.
           </p>
         )}
-        <p className="stress-test-note">The starting odds are a judgment, not a calculation, and these six tests don't cover everything that could happen. Change the odds to your own.</p>
+        <p className="stress-test-note">The recovery speeds and starting odds are assumptions, not calculations, and these six tests don't cover everything that could happen. Change the odds to your own.</p>
         <button type="button" className="stress-test-reset" onClick={() => onOddsChange(DEFAULT_ODDS)}>Reset odds</button>
       </div>
     </section>
