@@ -1,8 +1,12 @@
 import { BitcoinPowerLaw } from '../models/PowerLaw';
+import { RECORD_LOW_DATE, RECORD_LOW_RATIO } from '../models/PricePath';
 import historicalStats from '../models/historicalStats.json';
 
 // Generated from the bundled price history by scripts/refresh-history.mjs.
-const LOW = `${historicalStats.minRatio.toFixed(2)}x (${historicalStats.minDate.slice(0, 4)})`;
+// The bundled history ends before the December 2026 record low, so take whichever is lower.
+const LOW = historicalStats.minRatio < RECORD_LOW_RATIO
+  ? `${historicalStats.minRatio.toFixed(2)}x (${historicalStats.minDate.slice(0, 4)})`
+  : `${RECORD_LOW_RATIO.toFixed(2)}x (${RECORD_LOW_DATE.getUTCFullYear()})`;
 const HIGH = `${historicalStats.maxRatio.toFixed(2)}x (${historicalStats.maxDate.slice(0, 4)})`;
 const PERCENT_BELOW = `${historicalStats.percentBelowFairValue.toFixed(1)}%`;
 
@@ -198,7 +202,7 @@ export class SmartWithdrawalStrategy {
         useCashAmount: withdrawalNeeded,
         useBitcoinAmount: 0,
         strategy: 'Cash Only (Extreme HODL)',
-        reasoning: `Bitcoin is extremely undervalued at ${fairValueRatio.toFixed(2)}x fair value. Historical low was ${LOW}. Use all available cash to preserve Bitcoin for inevitable recovery.`,
+        reasoning: `Bitcoin is extremely undervalued at ${fairValueRatio.toFixed(2)}x fair value. Historical low was ${LOW}. Use all available cash to preserve Bitcoin for a recovery.`,
         fairValueRatio,
         recommendedAction: 'HODL_BITCOIN'
       };

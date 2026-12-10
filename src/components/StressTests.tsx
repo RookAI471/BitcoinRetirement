@@ -30,6 +30,9 @@ export const STRESS_TESTS: Record<PricePathId, { name: string; detail: string }>
   }
 };
 
+/** At most one decimal, rounded down so 99.96 never reads as 100. */
+const percent = (value: number): string => String(Math.floor(value * 10 + 1e-6) / 10);
+
 interface StressTestsProps {
   plan: RetirementPlan;
   onSelect: (path: PricePathId) => void;
@@ -92,7 +95,7 @@ const StressTests: React.FC<StressTestsProps> = ({ plan, onSelect, odds, onOddsC
               <div className="stress-test-side">
                 {valid && (
                   <span className="stress-test-confidence">
-                    <strong>{Math.round(testConfidence(scenario, plan.scenarios, numericOdds))}%</strong> confidence
+                    <strong>{percent(testConfidence(scenario, plan.scenarios, numericOdds))}%</strong> confidence
                   </span>
                 )}
                 {oddsInput(path, STRESS_TESTS[path].name)}
@@ -113,13 +116,13 @@ const StressTests: React.FC<StressTestsProps> = ({ plan, onSelect, odds, onOddsC
       </div>
       <div className="stress-test-summary" aria-live="polite" data-testid="odds-summary">
         {valid ? (
-          <p>Confidence your plan lasts {RETIREMENT_YEARS} years: <strong>{Math.round(planConfidence(plan.scenarios, numericOdds))}%</strong></p>
+          <p>Confidence your plan lasts {RETIREMENT_YEARS} years: <strong>{percent(planConfidence(plan.scenarios, numericOdds))}%</strong>. That adds up the odds of the tests it passes, counting your cash.</p>
         ) : (
           <p className="scenario-result--fail">
             Odds must be zero or more and add up to 100%. They now add up to {Math.round(total * 100) / 100}%.
           </p>
         )}
-        <p className="stress-test-note">A test's confidence is the combined odds of it and every easier test. The odds and recovery speeds are judgments, not calculations, so change the odds to your own.</p>
+        <p className="stress-test-note">The confidence beside each test assumes $0 cash: it's the odds of that test plus every test that needs less Bitcoin. The odds and recovery speeds are judgments, and these tests can't cover everything. Change the odds to your own.</p>
         <button type="button" className="stress-test-reset" onClick={() => onOddsChange(DEFAULT_ODDS)}>Reset odds</button>
       </div>
     </section>

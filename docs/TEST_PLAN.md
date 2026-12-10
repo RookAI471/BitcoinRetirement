@@ -9,12 +9,12 @@ Everything runs locally with `./VERIFY.sh` (type check, unit tests, build, Playw
 ## 2. Stress tests and simulation — `src/simulation/retirementPlan.test.ts`
 | Check | Expectation |
 |---|---|
-| Price paths | Six tests, all opening at 0.27× fair value; only faster growth goes above fair value; half-speed recovery is the default |
-| Odds | Start at 100%; confidence = odds of the passing tests, at most 95% because 5% is Bitcoin breaking; blank, negative or non-100% totals are refused |
+| Price paths | Six tests, opening at 0.27× fair value (faster and slower growth drift from it for later retirements); only faster growth goes above fair value; half-speed recovery is the default |
+| Odds | Start at 100%; confidence = odds of the passing tests, at most 95% at the starting odds because 5% is Bitcoin breaking; blank, negative or non-100% totals are refused |
 | Reference fixtures | $100k rising 3% a year for 30 years, BTC only, from 1 Jan 2027: BTC needed for each test matches the closed-form sum |
 | Start date | Retirement starts on the first of next month + N years (December rolls into January); retirement year k starts on the same day k years later |
 | Funded-year count | Consecutive fully funded withdrawals; a partly funded year doesn't count (BTC-only, cash-only, mixed, cash running out mid-year, first-year shortfall, all 30) |
-| No recovery vs half-speed | No recovery never outlasts half-speed recovery for the same inputs |
+| No recovery vs half-speed | No recovery doesn't outlast half-speed recovery for the portfolios tested |
 | Savings dates | Monthly buys from next month until the month before retirement starts (12N purchases); priced at monthly fair value; projected BTC = sum of buys |
 | Valuation | Live price when retiring now; fair value on the retirement start date otherwise |
 | Cash-only | Gets a verdict |

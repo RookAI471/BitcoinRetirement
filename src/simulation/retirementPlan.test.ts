@@ -319,6 +319,12 @@ describe('odds and confidence', () => {
     scenarios.forEach(s => expect(planConfidence(planWith(s.bitcoinNeeded as number, years), odds)).toBe(testConfidence(s, scenarios, odds)));
   });
 
+  it('counts cash in the plan figure but not in the test figure', () => {
+    const { scenarios } = buildRetirementPlan({ ...inputs, bitcoinAmount: 0, cashAmount: 10000000 }, new Date(2026, 11, 10), 50000);
+    expect(planConfidence(scenarios, odds)).toBe(95);
+    expect(testConfidence(scenarios[0], scenarios, odds)).toBe(8);
+  });
+
   it('refuses odds that are blank, negative or do not total 100', () => {
     expect(oddsAreValid({ ...odds, slowRecovery: NaN })).toBe(false);
     expect(oddsAreValid({ ...odds, broken: 6 })).toBe(false);

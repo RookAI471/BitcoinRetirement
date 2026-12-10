@@ -66,11 +66,17 @@ test.describe('retirement plan (stress tests)', () => {
   });
 
   test('stress tests fit a phone screen', async ({ page }) => {
-    await page.setViewportSize({ width: 375, height: 800 });
     await setInputs(page, { bitcoin: '4.2', cash: '0', withdrawal: '60000', years: '0' });
     const box = page.getByTestId('stress-tests');
-    await expect(box).toBeVisible();
-    expect(await box.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+    for (const width of [375, 320]) {
+      await page.setViewportSize({ width, height: 800 });
+      await expect(box).toBeVisible();
+      // Every control must sit inside the panel, not just avoid widening it.
+      expect(await box.evaluate(el => {
+        const right = el.getBoundingClientRect().right;
+        return Array.from(el.querySelectorAll('*')).every(child => child.getBoundingClientRect().right <= right + 1);
+      })).toBe(true);
+    }
   });
 
   test('cash-only portfolio gets a verdict', async ({ page }) => {
