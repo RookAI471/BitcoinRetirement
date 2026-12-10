@@ -1,37 +1,60 @@
 import { BitcoinPowerLaw } from './PowerLaw';
 
-/** Power Law floor as a fraction of fair value. */
-export const FLOOR_RATIO = 0.42;
-/** Retirement opens with this many consecutive years priced at the floor. */
-export const STRESS_FLOOR_YEARS = 3;
-/** Recovery year: 75% of the way from the floor back to fair value (0.855x). */
-export const RECOVERY_RATIO = FLOOR_RATIO + (1 - FLOOR_RATIO) * 0.75;
 /**
- * Every later year: 0.76x fair value, a conservative choice about 10% below the historical median
- * price / fair value ratio (0.84, 2012 through September 2026; owner decision 2026-10-25). Deliberately a fixed constant: refreshing the price history
- * must not silently change the model.
+ * Where the half-speed and slower-growth tests settle: the median price / fair value ratio since 2012 (0.84 through
+ * September 2026). Fixed: refreshing the price history must not silently change the model. Normal recovery settles at 1.
  */
-export const LONG_RUN_RATIO = 0.76;
+export const MEDIAN_RATIO = 0.84;
 
-export type WithdrawalPath = 'stress' | 'floorForever';
+/**
+ * Every test opens at the record low relative to fair value since 2012: 5 December 2026 (~$43k against ~$160k).
+ * Fixed, not read from the market, so the verdict doesn't get harsher after a crash and easier near a top.
+ */
+export const RECORD_LOW_RATIO = 0.27;
+export const RECORD_LOW_DATE = new Date('2026-12-05T00:00:00Z');
 
-/** Price / fair value ratio for retirement year `offset` (0 = first year of retirement). */
-export const withdrawalRatio = (offset: number, path: WithdrawalPath = 'stress'): number => {
-  if (path === 'floorForever' || offset < STRESS_FLOOR_YEARS) return FLOOR_RATIO;
-  if (offset === STRESS_FLOOR_YEARS) return RECOVERY_RATIO;
-  return LONG_RUN_RATIO;
+/** Months for half the gap to close. Assumptions: estimates on past prices run from about 7 to 13 depending on the period. */
+export const FAST_HALF_LIFE_MONTHS = 8;
+export const NORMAL_HALF_LIFE_MONTHS = 13;
+export const SLOW_HALF_LIFE_MONTHS = 26;
+/** Repeat-crash test: the record low every fourth year, climbing back to fair value in between. */
+export const REPEAT_CRASH_RATIOS = [RECORD_LOW_RATIO, 0.5, 0.75, 1];
+/** Growth exponents for the slower and faster tests, from the record low date onward, against the published 5.69. */
+export const SLOWER_EXPONENT = 4.65;
+export const FASTER_EXPONENT = 6.2;
+
+/** The selectable tests, mildest first for a retirement in the next few years. */
+export const PRICE_PATHS = ['fasterGrowth', 'normalRecovery', 'slowRecovery', 'repeatCrash', 'slowerGrowth', 'neverRecovers'] as const;
+export type PricePathId = typeof PRICE_PATHS[number];
+export const DEFAULT_PATH: PricePathId = 'slowRecovery';
+
+/** From the record low up to `target`, closing half the remaining (log) gap every `halfLifeMonths`. */
+const recovery = (offset: number, halfLifeMonths: number, target: number): number =>
+  target * Math.pow(RECORD_LOW_RATIO / target, Math.pow(0.5, (offset * 12) / halfLifeMonths));
+
+/** How far a trend with `exponent` has moved from the published one since the record low. 1 before that date. */
+const trendDrift = (date: Date, exponent: number): number => {
+  const days = BitcoinPowerLaw.getDaysSinceGenesis(date) / BitcoinPowerLaw.getDaysSinceGenesis(RECORD_LOW_DATE);
+  return Math.pow(Math.max(1, days), exponent - BitcoinPowerLaw.EXPONENT);
 };
 
-export const withdrawalBasisLabel = (offset: number, path: WithdrawalPath = 'stress'): string => {
-  if (path === 'floorForever') return 'Floor';
-  if (offset < STRESS_FLOOR_YEARS) return `Floor (stress year ${offset + 1})`;
-  if (offset === STRESS_FLOOR_YEARS) return 'Recovery';
-  return 'Long-run (0.76×)';
+/** Price / fair value ratio on `date`, the start of retirement year `offset` (0 = first year of retirement). */
+export const withdrawalRatio = (date: Date, offset: number, path: PricePathId): number => {
+  switch (path) {
+    case 'fasterGrowth': return recovery(offset, FAST_HALF_LIFE_MONTHS, 1) * trendDrift(date, FASTER_EXPONENT);
+    case 'normalRecovery': return recovery(offset, NORMAL_HALF_LIFE_MONTHS, 1);
+    case 'slowRecovery': return recovery(offset, SLOW_HALF_LIFE_MONTHS, MEDIAN_RATIO);
+    case 'repeatCrash': return REPEAT_CRASH_RATIOS[offset % REPEAT_CRASH_RATIOS.length];
+    case 'slowerGrowth': return recovery(offset, SLOW_HALF_LIFE_MONTHS, MEDIAN_RATIO) * trendDrift(date, SLOWER_EXPONENT);
+    case 'neverRecovers': return RECORD_LOW_RATIO;
+  }
 };
+
+export const withdrawalBasisLabel = (ratio: number): string => `${ratio.toFixed(2)}× fair value`;
 
 /** Price used for a withdrawal taken on `date` (the start of retirement year `offset`). */
-export const withdrawalPrice = (date: Date, offset: number, path: WithdrawalPath = 'stress'): number =>
-  BitcoinPowerLaw.calculateFairValue(date) * withdrawalRatio(offset, path);
+export const withdrawalPrice = (date: Date, offset: number, path: PricePathId): number =>
+  BitcoinPowerLaw.calculateFairValue(date) * withdrawalRatio(date, offset, path);
 
 /** Monthly savings buy at that month's fair value. */
 export const purchasePrice = (date: Date): number => BitcoinPowerLaw.calculateFairValue(date);

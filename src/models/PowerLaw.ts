@@ -7,6 +7,8 @@ const POWER_LAW_INTERCEPT = -16.509;
 const POWER_LAW_EXPONENT = 5.690;
 
 export class BitcoinPowerLaw {
+  static readonly EXPONENT = POWER_LAW_EXPONENT;
+
   /**
    * Calculate the power law fair value for a given date
    * Formula: P(t) = 10 ** (-16.509 + 5.690 * log10(days_since_genesis))

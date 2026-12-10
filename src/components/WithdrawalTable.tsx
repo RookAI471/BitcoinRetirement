@@ -1,17 +1,19 @@
 import React from 'react';
 import { RETIREMENT_YEARS, RetirementPlan } from '../simulation/retirementPlan';
+import { STRESS_TESTS } from './StressTests';
 import { formatUsd } from '../utils/format';
 
 const basisClass = (basis: string): string => {
-  if (basis.startsWith('Floor')) return 'basis-floor';
-  if (basis.startsWith('Recovery')) return 'basis-recovery';
-  if (basis.startsWith('Long-run')) return 'basis-long-run';
+  const ratio = parseFloat(basis); // savings rows ("Fair value…") have no ratio
+  if (ratio < 0.42) return 'basis-floor';
+  if (ratio < 0.7) return 'basis-recovery';
+  if (ratio < 0.95) return 'basis-long-run';
   return 'basis-fair';
 };
 
 const WithdrawalTable: React.FC<{ plan: RetirementPlan }> = ({ plan }) => {
-  const rows = [...plan.accumulationRows, ...plan.stress.rows];
-  const withdrawalRows = plan.stress.rows;
+  const rows = [...plan.accumulationRows, ...plan.result.rows];
+  const withdrawalRows = plan.result.rows;
   const finalRow = withdrawalRows[withdrawalRows.length - 1];
   const hasAccumulation = plan.accumulationRows.length > 0;
 
@@ -96,7 +98,7 @@ const WithdrawalTable: React.FC<{ plan: RetirementPlan }> = ({ plan }) => {
             <br /><strong>💸 SPEND:</strong> one withdrawal on the first day of each 12-month period, covering that period's spending.
           </div>
           <div>
-            <strong>Stress path:</strong> 3 years at the floor (0.42× fair value), 1 recovery year (0.855×), then 0.76× fair value.
+            <strong>Stress test:</strong> {STRESS_TESTS[plan.path].name}. Every withdrawal uses that test's price.
             <br /><strong>Strategy:</strong> spend cash when Bitcoin is cheap relative to fair value, sell Bitcoin when it isn't.
             <br /><strong>BTC Δ:</strong> + means buying Bitcoin, − means selling Bitcoin.
           </div>

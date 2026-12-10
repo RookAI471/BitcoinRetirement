@@ -46,7 +46,7 @@ const RetirementInputsPanel: React.FC<RetirementInputsPanelProps> = ({ raw, setF
       <NumberField id="cashAmount" label="Cash Holdings:" unit="USD" step="1000" placeholder="Enter cash amount"
         value={raw.cashAmount} onChange={v => setField('cashAmount', v)} />
       <NumberField id="annualWithdrawal" label="Annual Withdrawal Needed:" unit="USD" step="1000" placeholder="Enter annual needs"
-        title="Enter your annual spending in dollars. Bitcoin prices come from the Power Law curve."
+        title="Enter your first year's spending in dollars. It rises 3% a year in retirement. Bitcoin prices come from the Power Law curve."
         value={raw.annualWithdrawal} onChange={v => setField('annualWithdrawal', v)} />
       <NumberField id="yearsUntilRetirement" label="Years Until Retirement:" unit="years" step="1" placeholder="0 = retire now"
         title="Retirement starts on the first of next month, plus this many years. Monthly savings (if enabled) run until then."

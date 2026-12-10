@@ -224,6 +224,15 @@ describe('SmartWithdrawalStrategy', () => {
     });
   });
 
+  it('quotes the December 2026 record low and does not promise a recovery', () => {
+    const date = new Date('2026-12-10');
+    const { reasoning } = SmartWithdrawalStrategy.calculateWithdrawal({
+      currentBitcoinPrice: 50000, currentDate: date, availableCash: 200000, availableBitcoin: 5, withdrawalNeeded: 100000
+    });
+    expect(reasoning).toContain('Historical low was 0.27x (2026)');
+    expect(reasoning).not.toMatch(/inevitable/);
+  });
+
   describe('getRebalancingAdvice', () => {
     it('returns string for zero total value (avoids divide by zero)', () => {
       const advice = SmartWithdrawalStrategy.getRebalancingAdvice(
