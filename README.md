@@ -52,7 +52,7 @@ Each test sets the price of every withdrawal as a fraction of fair value. All of
 - **0.84** is the historical median price-to-fair-value ratio (2012 through September 2026).
 - **8 and 13 months** are the fast and slow ends of the recovery speed measured on 2010–2026 history.
 - **The odds are a judgment, not a calculation,** and you can change them. The combined figure adds up the odds of the tests your plan passes.
-- **Slower growth** is measured from December 2026, so later retirements start further below the trend. Savings are still bought at fair value.
+- **Faster and slower growth** are measured from December 2026, so for later retirements they open above or below 0.27. Savings are still bought at fair value.
 
 Retirement starts on the first of next month, plus the years until retirement (set 0 years on 24 October and retirement starts 1 November). Each retirement year has one withdrawal, taken on its first day to cover the next 12 months.
 
