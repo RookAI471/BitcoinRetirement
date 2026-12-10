@@ -77,7 +77,19 @@ export interface RetirementPlan {
   accumulationRows: SimulationRow[];
   stress: RetirementSimulation;
   floorForever: RetirementSimulation;
+  scenarios: AdverseScenario[];
 }
+
+export type AdversePath = 'normalRecovery' | 'slowRecovery' | 'repeatCrash';
+
+export interface AdverseScenario {
+  path: AdversePath;
+  result: RetirementSimulation;
+  /** Smallest BTC holding at retirement (with the same cash) that funds every year, or null if above the search limit. */
+  bitcoinNeeded: number | null;
+}
+
+export const ADVERSE_PATHS: AdversePath[] = ['normalRecovery', 'slowRecovery', 'repeatCrash'];
 
 export const hasPlanAssets = (inputs: PlanInputs): boolean =>
   inputs.bitcoinAmount > 0 || inputs.cashAmount > 0 || (inputs.monthlySavingsEnabled && inputs.monthlySavingsAmount > 0);
@@ -188,6 +200,25 @@ export const simulateRetirement = (params: {
   return { rows, fullyFundedYears, passes: fullyFundedYears >= RETIREMENT_YEARS };
 };
 
+/** Smallest BTC holding that passes the test on `params.path`, found by bisection; null if 1,000,000 BTC is not enough. */
+export const bitcoinNeededToPass = (params: Omit<Parameters<typeof simulateRetirement>[0], 'bitcoin'>): number | null => {
+  const passes = (bitcoin: number) => simulateRetirement({ ...params, bitcoin }).passes;
+  if (params.annualWithdrawal <= 0) return null;
+  if (passes(0)) return 0;
+  let hi = 1;
+  while (!passes(hi)) {
+    hi *= 2;
+    if (hi > 1_000_000) return null;
+  }
+  let lo = hi === 1 ? 0 : hi / 2;
+  for (let i = 0; i < 40; i++) {
+    const mid = (lo + hi) / 2;
+    if (passes(mid)) hi = mid;
+    else lo = mid;
+  }
+  return hi;
+};
+
 /** Savings grouped into 12-month blocks that line up with the retirement years. */
 const accumulationRows = (savings: SavingsMonth[], startingBitcoin: number, cash: number): SimulationRow[] => {
   const rows: SimulationRow[] = [];
@@ -247,7 +278,17 @@ export const buildRetirementPlan = (inputs: PlanInputs, now: Date, livePrice: nu
     valuationPrice: retirementValuationPrice(retirementStart, years === 0, livePrice),
     accumulationRows: accumulationRows(savings, inputs.bitcoinAmount, inputs.cashAmount),
     stress: simulate('stress'),
-    floorForever: simulate('floorForever')
+    floorForever: simulate('floorForever'),
+    scenarios: ADVERSE_PATHS.map(path => ({
+      path,
+      result: simulate(path),
+      bitcoinNeeded: bitcoinNeededToPass({
+        cash: inputs.cashAmount,
+        annualWithdrawal: inputs.annualWithdrawal,
+        startDate: retirementStart,
+        path
+      })
+    }))
   };
 };
 

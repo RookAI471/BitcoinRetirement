@@ -1,4 +1,5 @@
 import React from 'react';
+import AdverseScenarios from './AdverseScenarios';
 import { monthLabel } from '../models/PricePath';
 import { RETIREMENT_YEARS, RetirementPlan } from '../simulation/retirementPlan';
 import { PlanInputs } from '../simulation/retirementPlan';
@@ -46,6 +47,8 @@ const RetirementAnalysis: React.FC<RetirementAnalysisProps> = ({ inputs, plan, l
             </strong>.
           </p>
         </div>
+
+        <AdverseScenarios scenarios={plan.scenarios} bitcoinAtRetirement={plan.bitcoinAtRetirement} />
 
         {historicalYear !== null && (
           <div className="historical-retirement-info">

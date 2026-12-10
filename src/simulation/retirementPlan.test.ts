@@ -2,6 +2,7 @@ import { BitcoinPowerLaw } from '../models/PowerLaw';
 import {
   FLOOR_RATIO,
   LONG_RUN_RATIO,
+  RECORD_LOW_RATIO,
   RECOVERY_RATIO,
   retirementStartDate,
   retirementValuationPrice,
@@ -9,7 +10,7 @@ import {
   withdrawalBasisLabel,
   withdrawalRatio
 } from '../models/PricePath';
-import { buildRetirementPlan, firstPassingYear, hasPlanAssets, projectSavings, simulateRetirement } from './retirementPlan';
+import { ADVERSE_PATHS, bitcoinNeededToPass, buildRetirementPlan, firstPassingYear, hasPlanAssets, projectSavings, simulateRetirement } from './retirementPlan';
 
 const fv = (date: Date) => BitcoinPowerLaw.calculateFairValue(date);
 
@@ -225,5 +226,49 @@ describe('historical what-if', () => {
 
   it('returns null when no year passes', () => {
     expect(firstPassingYear(0.01, 0, 60000, 2012, 2026)).toBeNull();
+  });
+});
+
+describe('adverse scenarios', () => {
+  const startDate = new Date(2027, 0, 1);
+
+  it.each(ADVERSE_PATHS)('%s opens at the record low and never exceeds the long-run ratio', path => {
+    expect(withdrawalRatio(0, path)).toBeCloseTo(RECORD_LOW_RATIO, 10);
+    for (let offset = 0; offset < 50; offset++) expect(withdrawalRatio(offset, path)).toBeLessThanOrEqual(LONG_RUN_RATIO);
+  });
+
+  it('closes half the log gap per half-life', () => {
+    expect(withdrawalRatio(26 / 12, 'slowRecovery')).toBeCloseTo(Math.sqrt(RECORD_LOW_RATIO * LONG_RUN_RATIO), 10);
+    expect(withdrawalRatio(13 / 12, 'normalRecovery')).toBeCloseTo(Math.sqrt(RECORD_LOW_RATIO * LONG_RUN_RATIO), 10);
+  });
+
+  it('repeats the crash every fourth year', () => {
+    expect([0, 1, 2, 3, 4, 8].map(o => withdrawalRatio(o, 'repeatCrash'))).toEqual([0.27, 0.45, 0.6, 0.76, 0.27, 0.27]);
+  });
+
+  it.each(ADVERSE_PATHS)('%s: BTC needed equals the closed-form sum of sales (no cash)', path => {
+    let expected = 0;
+    for (let offset = 0; offset < 50; offset++) {
+      expected += 60000 / (fv(new Date(2027 + offset, 0, 1)) * withdrawalRatio(offset, path));
+    }
+    expect(bitcoinNeededToPass({ cash: 0, annualWithdrawal: 60000, startDate, path })).toBeCloseTo(expected, 4);
+  });
+
+  it('each scenario is harsher than the one before, and all are harsher than the stress path', () => {
+    const needs = (['stress', ...ADVERSE_PATHS] as const).map(path =>
+      bitcoinNeededToPass({ cash: 0, annualWithdrawal: 60000, startDate, path }) as number);
+    for (let i = 1; i < needs.length; i++) expect(needs[i]).toBeGreaterThan(needs[i - 1]);
+  });
+
+  it('cash alone can be enough, and a zero withdrawal has no answer', () => {
+    expect(bitcoinNeededToPass({ cash: 5000000, annualWithdrawal: 60000, startDate, path: 'repeatCrash' })).toBe(0);
+    expect(bitcoinNeededToPass({ cash: 0, annualWithdrawal: 0, startDate, path: 'repeatCrash' })).toBeNull();
+  });
+
+  it('holding the amount shown passes, and slightly less fails', () => {
+    const needed = bitcoinNeededToPass({ cash: 100000, annualWithdrawal: 60000, startDate, path: 'slowRecovery' }) as number;
+    const run = (bitcoin: number) => simulateRetirement({ bitcoin, cash: 100000, annualWithdrawal: 60000, startDate, path: 'slowRecovery' }).passes;
+    expect(run(needed)).toBe(true);
+    expect(run(needed * 0.99)).toBe(false);
   });
 });

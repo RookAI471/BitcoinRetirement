@@ -13,6 +13,7 @@ A retirement planning tool built on Bitcoin's Power Law. Enter your Bitcoin, cas
 - **Inputs:** Bitcoin holdings, cash, annual withdrawal, years until retirement
 - **50-year verdict:** every annual withdrawal must be fully funded on the stress path (below)
 - **Floor-forever stress line:** how many years your assets would last if Bitcoin stayed at the floor every year
+- **Adverse scenarios:** three harsher paths on the same Power Law trend (below), with the Bitcoin each one needs
 - **Historical what-if:** the first year your *current* holdings would have passed the same test
 - **Smart withdrawals:** cash is spent first when Bitcoin is cheap relative to fair value, and Bitcoin is sold when it isn't
 
@@ -44,6 +45,15 @@ Bands: **floor** = 0.42 × fair value, **upper bound** = 2 × fair value.
 No retirement year is priced above fair value. Retirement starts on the first of next month, plus the years until retirement (set 0 years on 24 October and retirement starts 1 November). Each retirement year has one withdrawal, taken on its first day to cover the next 12 months and priced at that date's fair value times the ratio above.
 
 The first years matter most: on this path roughly 80% of all the Bitcoin a retiree ever sells goes in the first five years, when prices are lowest. That's why the path opens with three floor years.
+
+### Adverse scenarios
+These keep the Power Law trend unchanged and only change how far below it Bitcoin is sold. They inform; the verdict still uses the stress path.
+
+| Scenario | Price used, as a fraction of fair value |
+|---|---|
+| Normal recovery from a record low | Starts at 0.27 (5 December 2026, the lowest daily close since 2012); half the gap to 0.76 closes every 13 months, the slow end of the 8–13 months measured on 2010–2026 history |
+| Half-speed recovery | Same start; half the gap closes every 26 months |
+| A record crash every four years | 0.27, 0.45, 0.60, 0.76, repeating (assumed ratios, deliberately severe) |
 
 ### Savings
 Monthly savings buy Bitcoin at that month's fair value, on the first of each month from next month until retirement starts: 12 purchases per year of saving.

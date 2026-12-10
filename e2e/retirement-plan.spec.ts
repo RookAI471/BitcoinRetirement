@@ -38,6 +38,17 @@ test.describe('retirement plan (stress path model)', () => {
     await expect(page.getByTestId('floor-forever-years')).toHaveText(/^\d+ years?$/);
   });
 
+  test('adverse scenarios show a result and the BTC each needs, without changing the verdict', async ({ page }) => {
+    await setInputs(page, { bitcoin: '3.15', cash: '0', withdrawal: '60000', years: '0' });
+    await expect(page.getByText('✅ Ready to Retire!')).toBeVisible();
+    for (const path of ['normalRecovery', 'slowRecovery', 'repeatCrash']) {
+      await expect(page.getByTestId(`scenario-${path}`)).toContainText(/Lasts \d+ of 50 years/);
+      await expect(page.getByTestId(`scenario-${path}`)).toContainText(/Needs \d+\.\d\d BTC/);
+    }
+    await setInputs(page, { bitcoin: '6', cash: '0', withdrawal: '60000', years: '0' });
+    await expect(page.getByTestId('scenario-repeatCrash')).toContainText('Funds all 50 years');
+  });
+
   test('3.1 BTC retiring now fails under the stress path (needs ~3.12)', async ({ page }) => {
     await setInputs(page, { bitcoin: '3.1', cash: '0', withdrawal: '60000', years: '0' });
     await expect(page.getByText(/50-Year Simulation: FAILED/)).toBeVisible();

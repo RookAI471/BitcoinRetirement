@@ -898,6 +898,25 @@ main {
   color: #f0f0f0;
 }
 
+.adverse-scenarios {
+  margin: 15px 0;
+  padding: 12px 15px;
+  background: rgba(247, 147, 26, 0.07);
+  border: 1px solid rgba(247, 147, 26, 0.4);
+  border-radius: 8px;
+  text-align: left;
+  color: #f0f0f0;
+}
+
+.adverse-scenarios h5 { margin: 0 0 6px; color: #f7931a; font-size: 1em; }
+.adverse-scenarios p { margin: 0; }
+.adverse-scenarios ul { list-style: none; margin: 12px 0 0; padding: 0; }
+.adverse-scenarios li { padding: 10px 0; border-top: 1px solid rgba(255, 255, 255, 0.15); }
+.scenario-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; margin-bottom: 4px; }
+.scenario--pass .scenario-result { color: #2ed573; }
+.scenario--fail .scenario-result { color: #ff8791; }
+.scenario-figures { color: #c4c4c4; font-size: 0.9em; }
+
 /* 50-year verdict box */
 .simulation-verdict {
   margin-top: 20px;
